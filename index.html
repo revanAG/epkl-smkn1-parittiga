@@ -1627,10 +1627,6 @@
           <i class="fa-solid fa-book-open w-4 text-center"></i> Rekap Jurnal (<span id="badgeSiswaJurnalCount">0</span>)
         </button>
       `;
-      quickEl.innerHTML = `
-        <button onclick="openAbsenModal('Masuk')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-full shadow-2xs">📸 Masuk</button>
-        <button onclick="openAbsenModal('Pulang')" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3.5 py-2 rounded-full shadow-2xs">📸 Pulang</button>
-      `;
     } else if (currentUser.role === "guru") {
       menuEl.innerHTML = `
         <button onclick="switchGuruTab('utama')" id="navGuru_utama" class="w-full flex items-center gap-3 px-3.5 py-2.5 text-xs font-semibold rounded-xl transition text-left">
