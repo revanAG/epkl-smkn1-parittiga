@@ -1,0 +1,3419 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-PKL SMK Negeri 1 Parittiga - 2026/2027</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pustaka SheetJS untuk Ekspor & Import File Excel Asli (.xlsx) -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f1f5f9;
+      background-image: radial-gradient(#cbd5e1 0.6px, transparent 0.6px);
+      background-size: 18px 18px;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+    }
+    .tab-pill-active {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+    }
+    .tab-pill-idle {
+      background: #ffffff;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+    }
+    .tab-pill-idle:hover {
+      background: #f8fafc;
+      color: #1e3a8a;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; background-image: none !important; }
+      .shadow-sm, .shadow-md, .shadow-xl { box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+<script>
+  // =========================================================================
+  // URL FIREBASE REALTIME DATABASE TERHUBUNG LANGSUNG
+  // =========================================================================
+  const FIREBASE_DB_URL = "https://epkl-smkn1-parittiga-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+  // DAFTAR RESMI KELAS XII SMKN 1 PARITTIGA
+  const DAFTAR_KELAS_PKL = [
+    "XII TKJ 1",
+    "XII TKJ 2",
+    "XII TKJ 3",
+    "XII TSM 1",
+    "XII TSM 2",
+    "XII DKV 1",
+    "XII DKV 2",
+    "XII TITL"
+  ];
+</script>
+
+<!-- HEADER -->
+<header class="bg-gradient-to-r from-slate-900 via-blue-950 to-blue-900 text-white shadow-lg sticky top-0 z-40 no-print border-b border-blue-800/60">
+  <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap justify-between items-center gap-3">
+    <div class="flex items-center gap-3">
+      <div class="bg-gradient-to-br from-amber-400 to-amber-500 text-slate-950 font-extrabold px-3.5 py-2 rounded-xl text-xs tracking-wide shadow-sm">
+        SMKN 1 PARITTIGA
+      </div>
+      <div>
+        <h1 class="font-extrabold text-base md:text-lg leading-tight tracking-tight">Sistem E-PKL Kelas XII (2026/2027)</h1>
+        <p class="text-[11px] md:text-xs text-blue-200/90">TKJ • TSM • DKV • TITL — Monitoring Real-Time Terpadu</p>
+      </div>
+    </div>
+    <div id="userNav" class="hidden items-center flex-wrap gap-2">
+      <span class="inline-flex items-center gap-1.5 text-xs bg-emerald-950/90 border border-emerald-400/40 text-emerald-200 px-2.5 py-1 rounded-full font-medium">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Online
+      </span>
+      <span id="navUserName" class="text-xs font-semibold bg-white/10 border border-white/15 px-3 py-1 rounded-full"></span>
+      <button onclick="openProfileModal()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold px-3 py-1.5 rounded-xl transition shadow-sm">
+        ⚙ Edit Profil & PIN
+      </button>
+      <button onclick="logout()" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold px-3 py-1.5 rounded-xl transition shadow-sm">
+        Keluar
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1">
+
+  <!-- ======================================================================= -->
+  <!-- MODAL ABSENSI REAL-TIME (TANGGAL/WAKTU + KOORDINAT GPS + FOTO BUKTI)    -->
+  <!-- ======================================================================= -->
+  <div id="absenModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-[60] flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4 max-h-[94vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+        <div>
+          <span id="absenModalBadge" class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full"></span>
+          <h3 id="absenModalTitle" class="font-extrabold text-base text-slate-900 mt-1">Konfirmasi Kehadiran PKL</h3>
+        </div>
+        <button type="button" onclick="closeAbsenModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
+      </div>
+
+      <form onsubmit="submitAbsenWithProof(event)" class="space-y-3.5">
+        <!-- 1. TANGGAL & JAM REAL-TIME -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+          <div class="flex justify-between items-center">
+            <span class="text-[11px] font-bold uppercase tracking-wide text-slate-500">1. Tanggal & Waktu Saat Ini</span>
+            <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Otomatis</span>
+          </div>
+          <p id="absenLiveDate" class="text-sm font-bold text-slate-900"></p>
+          <p id="absenLiveTime" class="text-lg font-extrabold text-blue-900 font-mono tracking-tight"></p>
+        </div>
+
+        <!-- 2. KOORDINAT LOKASI GPS (OTOMATIS + CADANGAN GOOGLE MAPS) -->
+        <div class="p-3.5 rounded-2xl bg-blue-50/70 border border-blue-200 space-y-2">
+          <div class="flex justify-between items-center gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wide text-blue-950">2. Titik Koordinat Lokasi (GPS)</span>
+            <button type="button" onclick="refreshAbsenLocation()" class="text-[11px] font-bold text-blue-800 hover:text-blue-950 bg-white border border-blue-300 px-2.5 py-0.5 rounded-lg">
+              ↻ Deteksi GPS
+            </button>
+          </div>
+          <p id="absenGpsStatus" class="text-xs text-slate-600">Mendeteksi lokasi perangkat...</p>
+          <div id="absenGpsResult" class="hidden text-xs space-y-1">
+            <p class="font-mono font-bold text-slate-900" id="absenCoordsText"></p>
+            <p class="text-[11px] text-slate-500" id="absenAccuracyText"></p>
+            <a id="absenMapsLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-bold text-blue-700 underline">
+              📍 Cek Titik di Google Maps ↗
+            </a>
+          </div>
+
+          <div id="absenManualGpsBox" class="hidden pt-2 border-t border-blue-200 space-y-1.5">
+            <p class="text-[11px] text-slate-700 leading-snug">
+              <strong>Mode Cadangan:</strong> Buka aplikasi <b>Google Maps</b> di HP, tekan lama titik lokasi Anda saat ini, salin angkanya (contoh: <code>-1.72345, 105.45678</code>), lalu tempel di bawah:
+            </p>
+            <input id="absenManualCoordsInput" type="text" oninput="parseManualCoords(this.value)" placeholder="Tempel koordinat, misal: -1.72345, 105.45678" class="w-full border border-blue-300 bg-white rounded-xl px-3 py-1.5 text-xs font-mono" />
+          </div>
+        </div>
+
+        <!-- 3. FOTO PENGUAT BUKTI ABSEN -->
+        <div class="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200 space-y-2.5">
+          <div class="flex justify-between items-center">
+            <span class="text-[11px] font-bold uppercase tracking-wide text-amber-950">3. Foto Bukti Kehadiran (Wajib)</span>
+            <span class="text-[10px] font-semibold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">Kamera / Selfie</span>
+          </div>
+          <p class="text-[11px] text-slate-600 leading-snug">Ambil foto selfie di lokasi tempat PKL atau lingkungan kerja sebagai bukti sah kehadiran.</p>
+
+          <input id="absenPhotoInput" type="file" accept="image/*" capture="user" onchange="handleAbsenPhotoChange(event)" class="w-full border border-amber-300 bg-white rounded-xl px-3 py-2 text-xs" />
+
+          <div id="absenPhotoPreviewBox" class="hidden space-y-2">
+            <div class="relative rounded-2xl overflow-hidden border border-slate-300 bg-slate-900">
+              <img id="absenPhotoPreview" src="" alt="Preview Foto Absen" class="w-full max-h-52 object-cover" />
+              <div class="bg-slate-950/80 text-white text-[10px] px-3 py-1.5 font-mono" id="absenPhotoWatermarkInfo"></div>
+            </div>
+            <button type="button" onclick="clearAbsenPhoto()" class="text-xs font-semibold text-rose-700 hover:underline">
+              ✕ Hapus & Ambil Ulang Foto
+            </button>
+          </div>
+        </div>
+
+        <div class="flex gap-2.5 pt-1">
+          <button type="button" onclick="closeAbsenModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2.5 rounded-xl text-sm transition">
+            Batal
+          </button>
+          <button type="submit" id="btnSubmitAbsenFinal" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm shadow-md transition">
+            ✓ Simpan Bukti Absen
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL PREVIEW FOTO BUKTI ABSENSI (KLIK UNTUK MEMPERBESAR)               -->
+  <!-- ======================================================================= -->
+  <div id="photoViewerModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-xs z-[75] flex items-center justify-center p-4 no-print" onclick="closePhotoViewer()">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-4 shadow-2xl space-y-3" onclick="event.stopPropagation()">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
+        <div>
+          <h3 id="photoViewerTitle" class="font-bold text-sm text-slate-900">Bukti Foto Kehadiran</h3>
+          <p id="photoViewerSub" class="text-xs text-slate-500"></p>
+        </div>
+        <button onclick="closePhotoViewer()" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 font-bold text-lg">&times;</button>
+      </div>
+      <div class="rounded-2xl overflow-hidden bg-slate-900 border border-slate-200">
+        <img id="photoViewerImg" src="" alt="Foto Bukti Absen" class="w-full max-h-[65vh] object-contain mx-auto" />
+      </div>
+      <div class="flex justify-between items-center gap-2 text-xs">
+        <a id="photoViewerMapBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden bg-blue-50 hover:bg-blue-100 text-blue-800 font-bold px-3 py-2 rounded-xl">
+          📍 Buka Lokasi di Google Maps ↗
+        </a>
+        <button onclick="closePhotoViewer()" class="ml-auto bg-slate-900 text-white font-semibold px-4 py-2 rounded-xl">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- CUSTOM POPUP NOTIFICATION (PENGGANTI ALERT BROWSER)                     -->
+  <!-- ======================================================================= -->
+  <div id="customAlertModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[80] flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 space-y-4 text-center">
+      <div id="customAlertIcon" class="mx-auto w-12 h-12 rounded-2xl flex items-center justify-center text-2xl font-bold"></div>
+      <h3 id="customAlertTitle" class="font-bold text-base text-slate-900"></h3>
+      <p id="customAlertMessage" class="text-sm text-slate-600 whitespace-pre-line leading-relaxed"></p>
+      <button onclick="closeCustomAlert()" id="customAlertBtn" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-semibold py-2.5 rounded-xl text-sm transition">Mengerti</button>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- CUSTOM POPUP VALIDASI YA / TIDAK (PENGGANTI CONFIRM BROWSER)            -->
+  <!-- ======================================================================= -->
+  <div id="customConfirmModal" class="hidden fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-[80] flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4">
+      <div class="flex items-start gap-3.5">
+        <div id="customConfirmIcon" class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-xl font-bold shrink-0">!</div>
+        <div>
+          <h3 id="customConfirmTitle" class="font-bold text-base text-slate-900">Konfirmasi Tindakan</h3>
+          <p id="customConfirmMessage" class="text-sm text-slate-600 mt-1 whitespace-pre-line leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="flex gap-2.5 pt-2">
+        <button type="button" id="customConfirmNoBtn" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2.5 rounded-xl text-sm transition">Tidak, Batal</button>
+        <button type="button" id="customConfirmYesBtn" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-semibold py-2.5 rounded-xl text-sm transition">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- CUSTOM POPUP INPUT CATATAN / TEKS (PENGGANTI PROMPT BROWSER)            -->
+  <!-- ======================================================================= -->
+  <div id="customPromptModal" class="hidden fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-[80] flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4">
+      <h3 id="customPromptTitle" class="font-bold text-base text-slate-900">Catatan Bimbingan Guru</h3>
+      <p id="customPromptDesc" class="text-xs text-slate-500">Tambahkan catatan umpan balik untuk jurnal siswa ini (opsional):</p>
+      <input id="customPromptInput" type="text" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Contoh: Bagus, pertahankan." />
+      <div class="flex gap-2.5 pt-1">
+        <button type="button" id="customPromptCancelBtn" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2.5 rounded-xl text-sm transition">Batal</button>
+        <button type="button" id="customPromptOkBtn" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm transition">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT PROFIL & PIN SENDIRI -->
+  <div id="profileModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="font-bold text-base text-blue-950">Perbarui Data Profil & Keamanan PIN</h3>
+          <p class="text-[11px] text-slate-500">Pastikan data identitas Anda sudah benar.</p>
+        </div>
+        <button onclick="closeProfileModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
+      </div>
+      <form onsubmit="handleUpdateOwnProfile(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">ID Pengguna (Tidak dapat diubah)</label>
+          <input id="profId" type="text" disabled class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-100 text-slate-500 font-mono" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap & Gelar</label>
+          <input id="profName" type="text" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div id="profSiswaFields" class="hidden space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">NIS</label>
+              <input id="profNis" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Kelas</label>
+              <select id="profKelas" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50"></select>
+            </div>
+          </div>
+
+          <!-- UBAH GURU PEMBIMBING (MAKSIMAL 3X UNTUK SISWA) -->
+          <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1.5">
+            <div class="flex justify-between items-center gap-2">
+              <label class="block text-xs font-bold text-blue-950">Guru Pembimbing PKL</label>
+              <span id="profGuruChangeBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800"></span>
+            </div>
+            <select id="profGuruSelect" class="w-full border border-blue-300 rounded-xl px-3 py-2 text-sm bg-white disabled:bg-slate-100 disabled:text-slate-500"></select>
+            <p id="profGuruChangeHint" class="text-[11px] text-slate-600 leading-snug"></p>
+          </div>
+        </div>
+        <div id="profDudikaFields" class="hidden space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Pimpinan DUDIKA / Direktur / Pemilik</label>
+            <input id="profPimpinan" type="text" placeholder="Contoh: Bpk. Ahmad Fauzi, S.T." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Jabatan Pembimbing Lapangan</label>
+            <input id="profJabatan" type="text" placeholder="Contoh: Kepala Bengkel / Studio / HRD" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nomor HP / WhatsApp (Opsional)</label>
+          <input id="profPhone" type="text" placeholder="Contoh: 0812xxxxxxxx" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+        </div>
+        <div class="pt-2 border-t border-slate-100">
+          <label class="block text-xs font-semibold text-blue-900 mb-1">PIN / Kata Sandi Baru</label>
+          <input id="profPin" type="text" required minlength="4" placeholder="Minimal 4 karakter" class="w-full border border-blue-300 rounded-xl px-3 py-2 text-sm bg-blue-50/40" />
+        </div>
+        <div class="flex gap-2.5 pt-2">
+          <button type="button" onclick="closeProfileModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2.5 rounded-xl text-sm transition">Batal</button>
+          <button type="submit" class="flex-1 bg-blue-900 hover:bg-blue-800 text-white font-semibold py-2.5 rounded-xl text-sm transition">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL ADMIN EDIT USER LAIN -->
+  <div id="adminEditUserModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-base text-purple-950">Admin: Edit Data Pengguna & Reset PIN</h3>
+        <button onclick="closeAdminEditModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
+      </div>
+      <form onsubmit="handleAdminSaveUser(event)" class="space-y-3">
+        <input id="admEditKey" type="hidden" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Peran</label>
+            <input id="admEditRole" type="text" disabled class="w-full border rounded-xl px-3 py-2 text-sm bg-slate-100 uppercase font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ID / NISN</label>
+            <input id="admEditId" type="text" disabled class="w-full border rounded-xl px-3 py-2 text-sm bg-slate-100 font-mono" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap & Gelar</label>
+          <input id="admEditName" type="text" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+        </div>
+        <div id="admEditSiswaExtra" class="space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">NIS</label>
+              <input id="admEditNis" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Kelas</label>
+              <select id="admEditKelas" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50"></select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tempat PKL (DUDIKA)</label>
+            <input id="admEditTempat" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Lokasi / Kota</label>
+              <input id="admEditLokasi" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Guru Pembimbing</label>
+              <select id="admEditGuru" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50"></select>
+            </div>
+          </div>
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+            <span id="admEditGuruCountText" class="text-slate-600 font-medium">Kuota ubah guru siswa: 0/3</span>
+            <label class="inline-flex items-center gap-1.5 font-semibold text-blue-800 cursor-pointer">
+              <input type="checkbox" id="admResetGuruQuota" /> Reset kuota ubah guru jadi 3x
+            </label>
+          </div>
+        </div>
+        <div id="admEditDudikaExtra" class="hidden space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Instansi / Tempat PKL DUDIKA</label>
+            <input id="admEditInstansi" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Pimpinan DUDIKA</label>
+            <input id="admEditPimpinan" type="text" placeholder="Nama Pimpinan / Direktur Instansi" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Jabatan Pembimbing Lapangan</label>
+            <input id="admEditJabatan" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nomor HP / WA</label>
+          <input id="admEditPhone" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-rose-700 mb-1">PIN / Kata Sandi Pengguna (Reset PIN)</label>
+          <input id="admEditPin" type="text" required minlength="4" class="w-full border border-rose-300 rounded-xl px-3 py-2 text-sm bg-rose-50/40" />
+        </div>
+        <div class="flex gap-2.5 pt-2">
+          <button type="button" onclick="closeAdminEditModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2.5 rounded-xl text-sm transition">Batal</button>
+          <button type="submit" class="flex-1 bg-purple-800 hover:bg-purple-900 text-white font-semibold py-2.5 rounded-xl text-sm transition">Update Data User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- HALAMAN LOGIN / DAFTAR -->
+  <section id="authSection" class="max-w-lg mx-auto glass-card p-6 md:p-8 rounded-3xl shadow-xl border border-slate-200/80 mt-3">
+    <div class="text-center mb-5">
+      <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-blue-800 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">
+        Portal Praktek Kerja Lapangan
+      </span>
+      <h2 class="text-xl font-extrabold text-slate-900 mt-2">Selamat Datang di E-PKL</h2>
+      <p class="text-xs text-slate-500 mt-0.5">Silakan masuk menggunakan akun terdaftar atau buat akun baru</p>
+    </div>
+
+    <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1.5 rounded-2xl mb-6">
+      <button id="tabLoginBtn" onclick="switchAuthTab('login')" class="py-2 rounded-xl font-bold text-sm transition tab-pill-active">Masuk Akun</button>
+      <button id="tabRegBtn" onclick="switchAuthTab('register')" class="py-2 rounded-xl font-semibold text-sm transition text-slate-600 hover:text-slate-900">Daftar Akun Baru</button>
+    </div>
+
+    <!-- FORM LOGIN -->
+    <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1.5">Peran Pengguna</label>
+        <select id="loginRole" onchange="updateLoginHint()" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="siswa">Siswa PKL (Login pakai NISN)</option>
+          <option value="guru">Guru Pembimbing</option>
+          <option value="dudika">Pembimbing Dunia Kerja (DUDIKA)</option>
+          <option value="admin">Admin Sekolah / Pokja PKL</option>
+        </select>
+      </div>
+      <div>
+        <label id="loginIdLabel" class="block text-xs font-bold text-slate-700 mb-1.5">NISN Siswa</label>
+        <input id="loginId" type="text" required placeholder="Contoh: 0091444386" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <p id="loginHintText" class="text-[11px] text-slate-500 mt-1.5">Gunakan NISN terdaftar Anda. PIN standar awal: 1234</p>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1.5">Kata Sandi / PIN</label>
+        <input id="loginPin" type="password" required placeholder="Masukkan PIN (Default: 1234)" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      </div>
+      <button type="submit" id="btnLoginSubmit" class="w-full bg-gradient-to-r from-blue-900 to-blue-700 hover:from-blue-800 hover:to-blue-600 text-white font-bold py-3 rounded-xl text-sm shadow-md transition">
+        Masuk ke Dashboard →
+      </button>
+    </form>
+
+    <!-- FORM REGISTER (KHUSUS SISWA, GURU & DUDIKA) -->
+    <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-3.5 hidden">
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Daftar Sebagai</label>
+        <select id="regRole" onchange="toggleRegFields()" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="siswa">Siswa PKL</option>
+          <option value="guru">Guru Pembimbing</option>
+          <option value="dudika">Pembimbing Dunia Kerja (DUDIKA)</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap & Gelar</label>
+        <input id="regName" type="text" required placeholder="Nama lengkap sesuai data sekolah" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">NISN / ID Pengguna Unik (Untuk Login)</label>
+        <input id="regId" type="text" required placeholder="Contoh: 0091444386 atau id_dudika" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      </div>
+      <div id="siswaExtraFields" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Kelas & Kompetensi Keahlian</label>
+          <select id="regKelas" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tempat PKL / DUDIKA</label>
+          <select id="regTempatSelect" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Guru Pembimbing</label>
+          <select id="regGuruSelect" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
+        </div>
+      </div>
+      <div id="dudikaExtraFields" class="hidden space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Instansi / Tempat PKL yang Dibimbing</label>
+          <input id="regInstansiInput" type="text" placeholder="Contoh: STUDIO KREATIF / BENGKEL MAJU" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Pimpinan DUDIKA (Opsional)</label>
+          <input id="regPimpinanInput" type="text" placeholder="Contoh: Bpk. Ahmad Fauzi, S.T." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Buat PIN / Kata Sandi</label>
+        <input id="regPin" type="password" required minlength="4" placeholder="Minimal 4 karakter" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      </div>
+      <button type="submit" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold py-3 rounded-xl text-sm shadow-md transition">
+        ✓ Simpan & Buat Akun
+      </button>
+    </form>
+
+    <div class="mt-6 pt-3.5 border-t border-slate-100 flex items-center justify-center gap-2 text-xs font-semibold text-emerald-700">
+      <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+      <span>Terhubung ke Firebase Cloud Realtime</span>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- 1. DASHBOARD ADMIN SEKOLAH / POKJA PKL                                  -->
+  <!-- ======================================================================= -->
+  <section id="dashboardAdmin" class="hidden space-y-6">
+    <div class="glass-card p-6 rounded-3xl border border-slate-200/80 shadow-sm flex flex-wrap justify-between items-center gap-4">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-purple-800 bg-purple-100 px-3 py-1 rounded-full">Panel Admin Sekolah / Pokja PKL</span>
+        <h2 id="adminWelcome" class="text-xl md:text-2xl font-extrabold text-slate-900 mt-2"></h2>
+        <p class="text-xs md:text-sm text-slate-500 mt-0.5">Monitoring real-time seluruh jurusan, rekap absensi (GPS & Foto), rekap jurnal, dan manajemen akun.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="exportRekapNilaiXLSX()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs md:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition">
+          ⬇ Rekap Nilai (.XLSX)
+        </button>
+        <button onclick="exportRekapAbsensiXLSX()" class="bg-blue-800 hover:bg-blue-900 text-white text-xs md:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition">
+          ⬇ Rekap Absensi (.XLSX)
+        </button>
+        <button onclick="exportRekapJurnalXLSX()" class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs md:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition">
+          ⬇ Rekap Jurnal (.XLSX)
+        </button>
+      </div>
+    </div>
+
+    <!-- RINGKASAN STATISTIK ADMIN -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="glass-card p-4 rounded-2xl border border-slate-200/80 shadow-xs">
+        <p class="text-xs font-medium text-slate-500">Total Siswa PKL</p>
+        <p id="statTotalSiswa" class="text-2xl font-extrabold text-blue-900 mt-1">0</p>
+        <p id="statOnlineSiswa" class="text-xs text-emerald-600 font-semibold mt-0.5">0 Online</p>
+      </div>
+      <div class="glass-card p-4 rounded-2xl border border-slate-200/80 shadow-xs">
+        <p class="text-xs font-medium text-slate-500">Guru Pembimbing</p>
+        <p id="statTotalGuru" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p>
+        <p id="statOnlineGuru" class="text-xs text-emerald-600 font-semibold mt-0.5">0 Online</p>
+      </div>
+      <div class="glass-card p-4 rounded-2xl border border-slate-200/80 shadow-xs">
+        <p class="text-xs font-medium text-slate-500">Instansi / DUDIKA</p>
+        <p id="statTotalDudika" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+        <p id="statOnlineDudika" class="text-xs text-emerald-600 font-semibold mt-0.5">0 Online</p>
+      </div>
+      <div class="glass-card p-4 rounded-2xl border border-slate-200/80 shadow-xs">
+        <p class="text-xs font-medium text-slate-500">Laporan PDF & Logbook</p>
+        <p id="statTotalReports" class="text-2xl font-extrabold text-purple-700 mt-1">0</p>
+        <p id="statTotalJurnal" class="text-xs text-slate-500 font-medium mt-0.5">0 Logbook</p>
+      </div>
+    </div>
+
+    <!-- TAB NAVIGASI ADMIN (TERMASUK REKAP ABSEN & REKAP JURNAL) -->
+    <div class="flex flex-wrap gap-2">
+      <button id="btnAdminTabRekap" onclick="switchAdminTab('rekap')" class="px-4 py-2.5 rounded-xl text-xs md:text-sm font-bold transition tab-pill-active">
+        📊 Rekap Nilai & Siswa
+      </button>
+      <button id="btnAdminTabAbsen" onclick="switchAdminTab('absen')" class="px-4 py-2.5 rounded-xl text-xs md:text-sm font-semibold transition tab-pill-idle">
+        🕒 Rekap Absen
+      </button>
+      <button id="btnAdminTabJurnal" onclick="switchAdminTab('jurnal')" class="px-4 py-2.5 rounded-xl text-xs md:text-sm font-semibold transition tab-pill-idle">
+        📓 Rekap Jurnal
+      </button>
+      <button id="btnAdminTabUsers" onclick="switchAdminTab('users')" class="px-4 py-2.5 rounded-xl text-xs md:text-sm font-semibold transition tab-pill-idle">
+        👥 Kelola Pengguna & Excel
+      </button>
+    </div>
+
+    <!-- TAB 1: REKAP NILAI & KEHADIRAN DENGAN SORTIR -->
+    <div id="adminTabRekap" class="glass-card p-5 md:p-6 rounded-3xl border border-slate-200/80 shadow-sm overflow-x-auto space-y-4">
+      <div class="flex flex-wrap justify-between items-center gap-3">
+        <h3 class="font-bold text-base text-slate-900">Data Siswa, Status Online, Laporan PDF & Rekap Nilai</h3>
+        <div class="flex flex-wrap gap-2 w-full md:w-auto">
+          <select id="adminRekapKelasFilter" onchange="renderAdminTable()" class="border border-slate-300 rounded-xl px-3 py-2 text-xs md:text-sm bg-slate-50">
+            <option value="all">Semua Kelas</option>
+          </select>
+          <select id="adminRekapSort" onchange="renderAdminTable()" class="border border-slate-300 rounded-xl px-3 py-2 text-xs md:text-sm bg-slate-50">
+            <option value="name_asc">Sortir: Nama Siswa (A - Z)</option>
+            <option value="name_desc">Sortir: Nama Siswa (Z - A)</option>
+            <option value="kelas_asc">Sortir: Kelas</option>
+            <option value="tempat_asc">Sortir: Tempat PKL (A - Z)</option>
+            <option value="guru_asc">Sortir: Guru Pembimbing (A - Z)</option>
+            <option value="hadir_desc">Sortir: Kehadiran Terbanyak</option>
+            <option value="nilai_desc">Sortir: Nilai Akhir Tertinggi</option>
+            <option value="nilai_asc">Sortir: Nilai Akhir Terendah</option>
+            <option value="online_desc">Sortir: Status Online Dahulu</option>
+          </select>
+          <input id="adminSearchInput" onkeyup="renderAdminTable()" type="text" placeholder="Cari nama, kelas, tempat, guru..." class="border border-slate-300 rounded-xl px-3.5 py-2 text-xs md:text-sm w-full md:w-60" />
+        </div>
+      </div>
+      <table class="w-full text-sm text-left border-collapse">
+        <thead>
+          <tr class="bg-slate-100/90 text-slate-700 border-b border-slate-200">
+            <th class="p-3 rounded-tl-xl">Status</th>
+            <th class="p-3">Nama Siswa & Kelas</th>
+            <th class="p-3">Tempat PKL & Pimpinan</th>
+            <th class="p-3">Guru Pembimbing</th>
+            <th class="p-3 text-center">Hadir</th>
+            <th class="p-3 text-center">Laporan PDF</th>
+            <th class="p-3 text-center">DUDIKA</th>
+            <th class="p-3 text-center">Guru</th>
+            <th class="p-3 text-center">Akhir</th>
+            <th class="p-3 text-center rounded-tr-xl">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="adminRekapTable"></tbody>
+      </table>
+    </div>
+
+    <!-- TAB ADMIN: REKAP ABSEN SELURUH SISWA -->
+    <div id="adminTabAbsen" class="hidden glass-card p-5 md:p-6 rounded-3xl border border-slate-200/80 shadow-sm overflow-x-auto space-y-4">
+      <div class="flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <h3 class="font-bold text-base text-slate-900">Rekapitulasi Absensi Harian Seluruh Siswa</h3>
+          <p class="text-xs text-slate-500">Dilengkapi waktu, koordinat GPS Google Maps, dan foto bukti kehadiran siswa.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <select id="adminAbsenKelasFilter" onchange="renderAdminAbsenTab()" class="border border-slate-300 rounded-xl px-3 py-2 text-xs bg-slate-50">
+            <option value="all">Semua Kelas</option>
+          </select>
+          <input id="adminAbsenSearch" onkeyup="renderAdminAbsenTab()" type="text" placeholder="Cari nama siswa / tempat PKL..." class="border border-slate-300 rounded-xl px-3.5 py-2 text-xs w-56" />
+          <button onclick="exportRekapAbsensiXLSX()" class="bg-blue-800 hover:bg-blue-900 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">⬇ Export Excel (.XLSX)</button>
+        </div>
+      </div>
+      <table class="w-full text-sm text-left border-collapse">
+        <thead>
+          <tr class="bg-slate-100 text-slate-700 border-b">
+            <th class="p-3">Nama Siswa & Kelas</th>
+            <th class="p-3">Tempat PKL & Guru</th>
+            <th class="p-3">Presensi</th>
+            <th class="p-3">Tanggal & Waktu</th>
+            <th class="p-3">Koordinat Lokasi</th>
+            <th class="p-3 text-center">Foto Bukti</th>
+          </tr>
+        </thead>
+        <tbody id="adminAbsenTabTable"></tbody>
+      </table>
+    </div>
+
+    <!-- TAB ADMIN: REKAP JURNAL SELURUH SISWA -->
+    <div id="adminTabJurnal" class="hidden glass-card p-5 md:p-6 rounded-3xl border border-slate-200/80 shadow-sm overflow-x-auto space-y-4">
+      <div class="flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <h3 class="font-bold text-base text-slate-900">Rekapitulasi Jurnal Kegiatan Seluruh Siswa</h3>
+          <p class="text-xs text-slate-500">Pantau logbook pekerjaan harian siswa beserta status paraf DUDIKA & validasi Guru.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <select id="adminJurnalKelasFilter" onchange="renderAdminJurnalTab()" class="border border-slate-300 rounded-xl px-3 py-2 text-xs bg-slate-50">
+            <option value="all">Semua Kelas</option>
+          </select>
+          <input id="adminJurnalSearch" onkeyup="renderAdminJurnalTab()" type="text" placeholder="Cari siswa / uraian kegiatan..." class="border border-slate-300 rounded-xl px-3.5 py-2 text-xs w-56" />
+          <button onclick="exportRekapJurnalXLSX()" class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">⬇ Export Excel (.XLSX)</button>
+        </div>
+      </div>
+      <table class="w-full text-sm text-left border-collapse">
+        <thead>
+          <tr class="bg-slate-100 text-slate-700 border-b">
+            <th class="p-3">Tanggal</th>
+            <th class="p-3">Siswa & Kelas</th>
+            <th class="p-3">Tempat PKL</th>
+            <th class="p-3">Uraian Kegiatan & Alat</th>
+            <th class="p-3">DUDIKA</th>
+            <th class="p-3">Guru</th>
+          </tr>
+        </thead>
+        <tbody id="adminJurnalTabTable"></tbody>
+      </table>
+    </div>
+
+    <!-- TAB 2: UPLOAD MASSAL GURU & DUDIKA + MANAJEMEN DATA PENGGUNA -->
+    <div id="adminTabUsers" class="hidden space-y-5">
+      <div class="glass-card p-5 md:p-6 rounded-3xl border border-blue-200 shadow-sm space-y-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-800 bg-blue-50 px-2.5 py-1 rounded-full">Import Massal Excel (.XLSX / .CSV)</span>
+          <h3 class="font-bold text-base mt-1.5 text-slate-900">Upload Data Guru Pembimbing & Dunia Kerja (DUDIKA)</h3>
+          <p class="text-xs text-slate-500">Unduh templat Excel (.XLSX) di bawah, isi data menggunakan Microsoft Excel / Google Sheets, lalu unggah langsung.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-3">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <div>
+                <h4 class="font-bold text-sm text-emerald-950">1. Data Guru Pembimbing</h4>
+                <p class="text-[11px] text-emerald-700">Kolom: <code class="bg-white px-1.5 py-0.5 rounded">id, name, phone, pin</code></p>
+              </div>
+              <button type="button" onclick="downloadTemplateGuruXLSX()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-xs">
+                ⬇ Template Guru (.XLSX)
+              </button>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="fileUploadGuruExcel" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" class="flex-1 border border-emerald-300 bg-white rounded-xl px-2.5 py-1.5 text-xs" />
+              <button type="button" onclick="handleUploadUsersExcel('guru')" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-4 py-2 rounded-xl whitespace-nowrap">
+                ⬆ Upload Data Guru
+              </button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-3">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <div>
+                <h4 class="font-bold text-sm text-amber-950">2. Data Pembimbing DUDIKA / Instansi</h4>
+                <p class="text-[11px] text-amber-800">Kolom: <code class="bg-white px-1.5 py-0.5 rounded">id, name, tempat, pimpinan, jabatan, phone, pin</code></p>
+              </div>
+              <button type="button" onclick="downloadTemplateDudikaXLSX()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-xs">
+                ⬇ Template DUDIKA (.XLSX)
+              </button>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="fileUploadDudikaExcel" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" class="flex-1 border border-amber-300 bg-white rounded-xl px-2.5 py-1.5 text-xs" />
+              <button type="button" onclick="handleUploadUsersExcel('dudika')" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-4 py-2 rounded-xl whitespace-nowrap">
+                ⬆ Upload Data DUDIKA
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card p-5 md:p-6 rounded-3xl border border-slate-200/80 shadow-sm overflow-x-auto space-y-4">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <h3 class="font-bold text-base">Manajemen Data Pengguna, Sortir & Penghapusan Data</h3>
+            <p class="text-xs text-slate-500">Urutkan pengguna berdasarkan peran/nama/instansi, edit PIN, hapus satuan, atau bersihkan data per kategori.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 w-full md:w-auto">
+            <select id="adminFilterRole" onchange="renderAdminUsersTable()" class="border border-slate-300 rounded-xl px-3 py-1.5 text-sm bg-slate-50">
+              <option value="all">Semua Peran</option>
+              <option value="siswa">Siswa PKL</option>
+              <option value="guru">Guru Pembimbing</option>
+              <option value="dudika">Pembimbing DUDIKA</option>
+              <option value="admin">Admin Sekolah</option>
+            </select>
+            <select id="adminUsersSort" onchange="renderAdminUsersTable()" class="border border-slate-300 rounded-xl px-3 py-1.5 text-sm bg-slate-50">
+              <option value="role_name">Sortir: Peran & Nama (A - Z)</option>
+              <option value="name_asc">Sortir: Nama (A - Z)</option>
+              <option value="name_desc">Sortir: Nama (Z - A)</option>
+              <option value="id_asc">Sortir: ID / NISN (A - Z)</option>
+              <option value="tempat_asc">Sortir: Tempat PKL / Instansi (A - Z)</option>
+              <option value="online_desc">Sortir: Online Dahulu</option>
+            </select>
+            <input id="adminUserSearch" onkeyup="renderAdminUsersTable()" type="text" placeholder="Cari nama, ID, instansi..." class="border border-slate-300 rounded-xl px-3 py-1.5 text-sm w-full md:w-56" />
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-rose-50/80 border border-rose-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold text-rose-900 uppercase tracking-wide">⚠ Penghapusan Data Massal (Hapus Semua per Kategori)</p>
+            <p class="text-[11px] text-rose-700">Gunakan saat pergantian tahun ajaran baru. Akun Admin utama tetap aman.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="deleteSelectedUsers()" id="btnDeleteSelected" class="hidden bg-rose-800 hover:bg-rose-900 text-white text-xs font-semibold px-3 py-1.5 rounded-xl">
+              🗑 Hapus Terpilih (<span id="selectedCount">0</span>)
+            </button>
+            <button onclick="bulkDeleteByCategory('siswa')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3 py-1.5 rounded-xl">Hapus Semua Siswa</button>
+            <button onclick="bulkDeleteByCategory('guru')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3 py-1.5 rounded-xl">Hapus Semua Guru</button>
+            <button onclick="bulkDeleteByCategory('dudika')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3 py-1.5 rounded-xl">Hapus Semua DUDIKA</button>
+            <button onclick="bulkDeleteByCategory('all')" class="bg-slate-900 hover:bg-black text-white text-xs font-bold px-3 py-1.5 rounded-xl">💥 Hapus Semua Database</button>
+          </div>
+        </div>
+
+        <table class="w-full text-sm text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 border-b">
+              <th class="p-2.5 w-8 text-center">
+                <input type="checkbox" id="selectAllUsersCheckbox" onchange="toggleSelectAllUsers(this.checked)" title="Pilih semua yang tampil" />
+              </th>
+              <th class="p-2.5">Status</th>
+              <th class="p-2.5">Peran</th>
+              <th class="p-2.5">ID / NISN</th>
+              <th class="p-2.5">Nama Lengkap</th>
+              <th class="p-2.5">Keterangan / Instansi & Pimpinan</th>
+              <th class="p-2.5">PIN Aktif</th>
+              <th class="p-2.5 text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="adminUsersTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- 2. DASHBOARD SISWA                                                      -->
+  <!-- ======================================================================= -->
+  <section id="dashboardSiswa" class="hidden space-y-6">
+    <div class="glass-card p-6 rounded-3xl border border-slate-200/80 shadow-sm flex flex-wrap justify-between items-center gap-4">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-blue-800 bg-blue-100 px-3 py-1 rounded-full">Panel Siswa PKL</span>
+        <h2 id="siswaWelcome" class="text-xl md:text-2xl font-extrabold text-slate-900 mt-2"></h2>
+        <p id="siswaInfo" class="text-xs md:text-sm text-slate-500 mt-0.5"></p>
+        <div id="siswaPembimbingStatus" class="flex flex-wrap gap-2 mt-3 text-xs"></div>
+      </div>
+      <div class="flex flex-wrap gap-2 no-print">
+        <button onclick="openAbsenModal('Masuk')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs md:text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm transition">
+          📸 Absen Masuk (GPS + Foto)
+        </button>
+        <button onclick="openAbsenModal('Pulang')" class="bg-amber-500 hover:bg-amber-600 text-white text-xs md:text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm transition">
+          📸 Absen Pulang (GPS + Foto)
+        </button>
+        <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs md:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition">
+          🖨 Cetak
+        </button>
+      </div>
+    </div>
+
+    <!-- NILAI AKHIR SISWA -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="glass-card p-4 rounded-2xl border border-slate-200/80 shadow-xs">
+        <p class="text-xs font-medium text-slate-500">Nilai Dunia Kerja (DUDIKA - 60%)</p>
+        <p id="siswaNilaiDudika" class="text-2xl font-extrabold text-blue-900 mt-1">-</p>
+      </div>
+      <div class="glass-card p-4 rounded-2xl border border-slate-200/80 shadow-xs">
+        <p class="text-xs font-medium text-slate-500">Nilai Laporan Guru Pembimbing (40%)</p>
+        <p id="siswaNilaiGuru" class="text-2xl font-extrabold text-blue-900 mt-1">-</p>
+      </div>
+      <div class="bg-gradient-to-br from-blue-900 to-indigo-900 text-white p-4 rounded-2xl shadow-md">
+        <p class="text-xs text-blue-200 font-medium">Nilai Akhir PKL</p>
+        <p id="siswaNilaiAkhir" class="text-2xl font-extrabold mt-1">-</p>
+      </div>
+    </div>
+
+    <!-- MENU NAVIGASI SISWA (INPUT JURNAL & LAPORAN | REKAP ABSEN | REKAP JURNAL) -->
+    <div class="flex flex-wrap gap-2 no-print">
+      <button id="btnSiswaTabUtama" onclick="switchSiswaTab('utama')" class="px-4 py-2.5 rounded-xl text-xs md:text-sm font-bold transition tab-pill-active">
+        ✍ Isi Jurnal & Laporan PDF
+      </button>
+      <button id="btnSiswaTabAbsen" onclick="switchSiswaTab('absen')" class="px-4 py-2.5 rounded-xl text-xs md:text-sm font-semibold transition tab-pill-idle">
+        🕒 Rekap Absen (<span id="badgeSiswaAbsenCount">0</span>)
+      </button>
+      <button id="btnSiswaTabJurnal" onclick="switchSiswaTab('jurnal')" class="px-4 py-2.5 rounded-xl text-xs md:text-sm font-semibold transition tab-pill-idle">
+        📓 Rekap Jurnal (<span id="badgeSiswaJurnalCount">0</span>)
+      </button>
+    </div>
+
+    <!-- TAB SISWA 1: INPUT JURNAL HARIAN & UPLOAD PDF -->
+    <div id="siswaTabUtama" class="space-y-6">
+      <!-- FORM JURNAL KEGIATAN -->
+      <div class="glass-card p-5 md:p-6 rounded-3xl border border-slate-200/80 shadow-sm no-print">
+        <h3 class="font-bold text-base text-slate-900 mb-3">Isi Logbook / Jurnal Kegiatan Harian</h3>
+        <form onsubmit="submitJurnal(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal Kegiatan</label>
+            <input id="jurnalTanggal" type="date" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Uraian Pekerjaan / Kompetensi yang Dikerjakan</label>
+            <input id="jurnalKegiatan" type="text" required placeholder="Contoh: Instalasi jaringan LAN / Servis berkala / Desain poster / Instalasi panel" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Alat / Perangkat / Software yang Digunakan (Opsional)</label>
+            <input id="jurnalAlat" type="text" placeholder="Contoh: Mikrotik, Kunci T, Adobe Illustrator, Multimeter" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+          <div class="flex items-end">
+            <button type="submit" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 rounded-xl text-sm shadow-sm transition">
+              + Kirim Jurnal
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- UPLOAD FILE PDF LAPORAN PKL -->
+      <div class="glass-card p-5 md:p-6 rounded-3xl border border-indigo-200 shadow-sm no-print">
+        <div class="flex flex-wrap justify-between items-start gap-2 mb-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full">Laporan Akhir PKL</span>
+            <h3 class="font-bold text-base mt-1.5 text-slate-900">Unggah File Laporan PKL (Format PDF)</h3>
+            <p class="text-xs text-slate-500">File PDF laporan Anda dapat diperiksa oleh Guru Pembimbing maupun Pembimbing DUDIKA (Maksimal 3 MB).</p>
+          </div>
+          <div id="siswaReportStatusBadge"></div>
+        </div>
+
+        <form onsubmit="handleUploadReportPDF(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Judul Laporan PKL</label>
+            <input id="reportTitleInput" type="text" required placeholder="Contoh: Laporan PKL di..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Pilih File PDF (*.pdf, Maks 3 MB)</label>
+            <input id="reportPdfFile" type="file" accept="application/pdf,.pdf" required class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-sm bg-slate-50" />
+          </div>
+          <div>
+            <button id="btnUploadPdf" type="submit" class="w-full bg-indigo-700 hover:bg-indigo-800 text-white font-bold py-2.5 rounded-xl text-sm shadow-sm transition">
+              ⬆ Unggah Laporan PDF
+            </button>
+          </div>
+        </form>
+
+        <div id="siswaUploadedReportBox" class="hidden mt-4 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-wrap justify-between items-center gap-3">
+          <div class="text-xs">
+            <p class="font-bold text-emerald-900" id="uploadedReportTitle"></p>
+            <p class="text-emerald-700" id="uploadedReportMeta"></p>
+          </div>
+          <button onclick="downloadStudentPDF(currentUser.id)" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">
+            📄 Buka / Unduh PDF Saya
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB SISWA 2: MENU REKAP ABSEN -->
+    <div id="siswaTabAbsen" class="hidden glass-card p-5 md:p-6 rounded-3xl border border-slate-200/80 shadow-sm overflow-x-auto space-y-4">
+      <div class="flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <h3 class="font-bold text-base text-slate-900">Rekap Absensi Harian Saya</h3>
+          <p class="text-xs text-slate-500">Riwayat lengkap presensi Masuk dan Pulang beserta titik koordinat GPS dan foto bukti.</p>
+        </div>
+        <button onclick="exportRekapAbsensiXLSX()" class="bg-blue-800 hover:bg-blue-900 text-white text-xs font-semibold px-3.5 py-2 rounded-xl no-print">
+          ⬇ Unduh Rekap Absen (.XLSX)
+        </button>
+      </div>
+      <table class="w-full text-sm text-left border-collapse">
+        <thead>
+          <tr class="bg-slate-100 text-slate-700 border-b">
+            <th class="p-3">No</th>
+            <th class="p-3">Jenis Presensi</th>
+            <th class="p-3">Tanggal & Waktu</th>
+            <th class="p-3">Koordinat Lokasi</th>
+            <th class="p-3 text-center">Foto Bukti</th>
+          </tr>
+        </thead>
+        <tbody id="siswaAbsensiTable"></tbody>
+      </table>
+    </div>
+
+    <!-- TAB SISWA 3: MENU REKAP JURNAL -->
+    <div id="siswaTabJurnal" class="hidden glass-card p-5 md:p-6 rounded-3xl border border-slate-200/80 shadow-sm overflow-x-auto space-y-4">
+      <div class="flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <h3 class="font-bold text-base text-slate-900">Rekap Jurnal Kegiatan & Status Validasi Saya</h3>
+          <p class="text-xs text-slate-500">Seluruh catatan logbook harian beserta paraf DUDIKA dan verifikasi Guru Pembimbing.</p>
+        </div>
+        <button onclick="exportRekapJurnalXLSX()" class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl no-print">
+          ⬇ Unduh Rekap Jurnal (.XLSX)
+        </button>
+      </div>
+      <table class="w-full text-sm text-left border-collapse">
+        <thead>
+          <tr class="bg-slate-100 text-slate-700 border-b">
+            <th class="p-3">Tanggal</th>
+            <th class="p-3">Kegiatan & Alat</th>
+            <th class="p-3">Paraf DUDIKA</th>
+            <th class="p-3">Validasi Guru</th>
+            <th class="p-3">Catatan Guru</th>
+          </tr>
+        </thead>
+        <tbody id="siswaJurnalTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- 3. DASHBOARD GURU PEMBIMBING                                            -->
+  <!-- ======================================================================= -->
+  <section id="dashboardGuru" class="hidden space-y-6">
+    <div class="glass-card p-6 rounded-3xl border border-slate-200/80 shadow-sm flex flex-wrap justify-between items-center gap-4">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full">Panel Guru Pembimbing</span>
+        <h2 id="guruWelcome" class="text-xl md:text-2xl font-extrabold text-slate-900 mt-2"></h2>
+        <p id="guruSubInfo" class="text-xs md:text-sm text-slate-500 mt-0.5">Daftar siswa bimbingan Anda.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="exportRekapNilaiXLSX()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-xs">⬇ Rekap Nilai (.XLSX)</button>
+        <button onclick="exportRekapAbsensiXLSX()" class="bg-blue-800 hover:bg-blue-900 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-xs">⬇ Rekap Absen (.XLSX)</button>
+        <button onclick="exportRekapJurnalXLSX()" class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-xs">⬇ Rekap Jurnal (.XLSX)</button>
+      </div>
+    </div>
+
+    <!-- MENU NAVIGASI GURU PEMBIMBING -->
+    <div class="flex flex-wrap gap-2">
+      <button id="btnGuruTabUtama" onclick="switchGuruTab('utama')" class="px-4 py-2.5 rounded-xl text-xs md:text-sm font-bold transition tab-pill-active">
+        👨‍🏫 Siswa Bimbingan & Penilaian
+      </button>
+      <button id="btnGuruTabAbsen" onclick="switchGuruTab('absen')" class="px-4 py-2.5 rounded-xl text-xs md:text-sm font-semibold transition tab-pill-idle">
+        🕒 Rekap Absen Siswa
+      </button>
+      <button id="btnGuruTabJurnal" onclick="switchGuruTab('jurnal')" class="px-4 py-2.5 rounded-xl text-xs md:text-sm font-semibold transition tab-pill-idle">
+        📓 Rekap & Verifikasi Jurnal
+      </button>
+    </div>
+
+    <!-- TAB GURU 1: DAFTAR SISWA BIMBINGAN & INPUT NILAI -->
+    <div id="guruTabUtama" class="space-y-6">
+      <div class="glass-card p-5 md:p-6 rounded-3xl border border-slate-200/80 shadow-sm overflow-x-auto">
+        <h3 class="font-bold text-base text-slate-900 mb-3">Monitoring Siswa Bimbingan, Pimpinan DUDIKA & Laporan PDF</h3>
+        <table class="w-full text-sm text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 border-b">
+              <th class="p-3">Status</th>
+              <th class="p-3">Nama Siswa & NISN</th>
+              <th class="p-3">Kelas</th>
+              <th class="p-3">Tempat PKL & Lokasi</th>
+              <th class="p-3">Nama Pimpinan DUDIKA</th>
+              <th class="p-3 text-center">File Laporan PDF</th>
+              <th class="p-3 text-center">Nilai DUDIKA</th>
+              <th class="p-3 text-center">Nilai Guru</th>
+            </tr>
+          </thead>
+          <tbody id="guruSiswaListTable"></tbody>
+        </table>
+      </div>
+
+      <div class="glass-card p-5 md:p-6 rounded-3xl border border-slate-200/80 shadow-sm">
+        <h3 class="font-bold text-base text-slate-900 mb-3">Input Nilai Laporan & Bimbingan (Guru Pembimbing)</h3>
+        <form onsubmit="submitNilaiGuru(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Pilih Siswa Bimbingan</label>
+            <select id="guruSelectSiswa" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Nilai Laporan & Sidang (0 - 100)</label>
+            <input id="guruInputNilai" type="number" min="0" max="100" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+          <div class="flex items-end">
+            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm shadow-sm transition">
+              ✓ Simpan Nilai Guru
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- TAB GURU 2: REKAP ABSEN SISWA BIMBINGAN -->
+    <div id="guruTabAbsen" class="hidden glass-card p-5 md:p-6 rounded-3xl border border-slate-200/80 shadow-sm overflow-x-auto space-y-4">
+      <div class="flex flex-wrap justify-between items-center gap-2">
+        <div>
+          <h3 class="font-bold text-base text-slate-900">Rekap Absensi Harian Siswa Bimbingan</h3>
+          <p class="text-xs text-slate-500">Filter riwayat kehadiran masuk & pulang beserta koordinat GPS dan foto bukti siswa.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <select id="guruFilterAbsenSiswa" onchange="renderGuruAbsensi()" class="border border-slate-300 rounded-xl px-3 py-2 text-xs bg-slate-50">
+            <option value="all">Semua Siswa Bimbingan</option>
+          </select>
+          <button onclick="exportRekapAbsensiXLSX()" class="bg-blue-800 hover:bg-blue-900 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">⬇ Export Excel (.XLSX)</button>
+        </div>
+      </div>
+      <table class="w-full text-sm text-left border-collapse">
+        <thead>
+          <tr class="bg-slate-100 text-slate-700 border-b">
+            <th class="p-3">Nama Siswa & Kelas</th>
+            <th class="p-3">Tempat PKL</th>
+            <th class="p-3">Presensi</th>
+            <th class="p-3">Tanggal & Waktu</th>
+            <th class="p-3">Koordinat Lokasi</th>
+            <th class="p-3 text-center">Foto Bukti</th>
+          </tr>
+        </thead>
+        <tbody id="guruAbsensiTable"></tbody>
+      </table>
+    </div>
+
+    <!-- TAB GURU 3: REKAP & VERIFIKASI JURNAL -->
+    <div id="guruTabJurnal" class="hidden glass-card p-5 md:p-6 rounded-3xl border border-slate-200/80 shadow-sm overflow-x-auto space-y-4">
+      <div class="flex flex-wrap justify-between items-center gap-2">
+        <div>
+          <h3 class="font-bold text-base text-slate-900">Rekap Jurnal Harian Siswa Bimbingan (Verifikasi Guru)</h3>
+          <p class="text-xs text-slate-500">Periksa kegiatan harian siswa dan berikan status Disetujui atau Revisi.</p>
+        </div>
+        <button onclick="exportRekapJurnalXLSX()" class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">⬇ Export Excel (.XLSX)</button>
+      </div>
+      <table class="w-full text-sm text-left border-collapse">
+        <thead>
+          <tr class="bg-slate-100 text-slate-700 border-b">
+            <th class="p-3">Siswa & Tempat</th>
+            <th class="p-3">Tanggal</th>
+            <th class="p-3">Uraian Kegiatan & Alat</th>
+            <th class="p-3">Status DUDIKA</th>
+            <th class="p-3">Status Guru</th>
+            <th class="p-3">Aksi Validasi Guru</th>
+          </tr>
+        </thead>
+        <tbody id="guruJurnalTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- 4. DASHBOARD PEMBIMBING DUDIKA                                          -->
+  <!-- ======================================================================= -->
+  <section id="dashboardDudika" class="hidden space-y-6">
+    <div class="glass-card p-6 rounded-3xl border border-slate-200/80 shadow-sm flex flex-wrap justify-between items-center gap-4">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-800 bg-amber-100 px-3 py-1 rounded-full">Panel Pembimbing Dunia Kerja (DUDIKA)</span>
+        <h2 id="dudikaWelcome" class="text-xl md:text-2xl font-extrabold text-slate-900 mt-2"></h2>
+        <p id="dudikaInfo" class="text-xs md:text-sm text-slate-500 mt-0.5"></p>
+        <p id="dudikaPimpinanBanner" class="text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-200 inline-block px-3 py-1 rounded-xl mt-2"></p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="exportRekapAbsensiXLSX()" class="bg-blue-800 hover:bg-blue-900 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-xs">⬇ Rekap Absen (.XLSX)</button>
+        <button onclick="exportRekapJurnalXLSX()" class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-xs">⬇ Rekap Jurnal (.XLSX)</button>
+      </div>
+    </div>
+
+    <!-- MENU NAVIGASI DUDIKA -->
+    <div class="flex flex-wrap gap-2">
+      <button id="btnDudikaTabUtama" onclick="switchDudikaTab('utama')" class="px-4 py-2.5 rounded-xl text-xs md:text-sm font-bold transition tab-pill-active">
+        🏢 Siswa PKL & Penilaian
+      </button>
+      <button id="btnDudikaTabAbsen" onclick="switchDudikaTab('absen')" class="px-4 py-2.5 rounded-xl text-xs md:text-sm font-semibold transition tab-pill-idle">
+        🕒 Rekap Absen Siswa
+      </button>
+      <button id="btnDudikaTabJurnal" onclick="switchDudikaTab('jurnal')" class="px-4 py-2.5 rounded-xl text-xs md:text-sm font-semibold transition tab-pill-idle">
+        📓 Rekap & Paraf Jurnal
+      </button>
+    </div>
+
+    <!-- TAB DUDIKA 1: DATA PIMPINAN, DAFTAR SISWA & PENILAIAN -->
+    <div id="dudikaTabUtama" class="space-y-6">
+      <div class="glass-card p-5 md:p-6 rounded-3xl border border-amber-200 shadow-sm">
+        <div class="mb-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-800 bg-amber-100 px-3 py-1 rounded-full">Data Administrasi & Sertifikat PKL</span>
+          <h3 class="font-bold text-base mt-1.5 text-slate-900">Input Data Nama Pimpinan DUDIKA & Pembimbing Lapangan</h3>
+          <p class="text-xs text-slate-500">Data ini digunakan untuk pencetakan sertifikat PKL siswa dan administrasi sekolah.</p>
+        </div>
+        <form onsubmit="submitDataPimpinanDudika(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Nama Pimpinan DUDIKA</label>
+            <input id="dudikaInputPimpinan" type="text" required placeholder="Contoh: Bpk. Ahmad Fauzi, S.T." class="w-full border border-amber-300 rounded-xl px-3.5 py-2 text-sm bg-amber-50/30" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Nama Pembimbing Lapangan</label>
+            <input id="dudikaInputPembimbing" type="text" required placeholder="Nama Pembimbing DUDIKA" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Jabatan Pembimbing</label>
+            <input id="dudikaInputJabatan" type="text" placeholder="Contoh: Kepala Bengkel / HRD" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" />
+          </div>
+          <div>
+            <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 rounded-xl text-sm shadow-sm transition">
+              ✓ Simpan Data Pimpinan
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="glass-card p-5 md:p-6 rounded-3xl border border-slate-200/80 shadow-sm overflow-x-auto">
+        <h3 class="font-bold text-base text-slate-900 mb-3">Daftar Siswa PKL di Instansi Anda & Status Online</h3>
+        <table class="w-full text-sm text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 border-b">
+              <th class="p-3">Status</th>
+              <th class="p-3">Nama Siswa & NISN</th>
+              <th class="p-3">Kelas</th>
+              <th class="p-3">Guru Pembimbing</th>
+              <th class="p-3 text-center">Laporan PDF</th>
+              <th class="p-3 text-center">Nilai DUDIKA</th>
+            </tr>
+          </thead>
+          <tbody id="dudikaSiswaListTable"></tbody>
+        </table>
+      </div>
+
+      <div class="glass-card p-5 md:p-6 rounded-3xl border border-slate-200/80 shadow-sm">
+        <h3 class="font-bold text-base text-slate-900 mb-3">Penilaian Kompetensi Kerja Nyata (DUDIKA)</h3>
+        <form onsubmit="submitNilaiDudika(event)" class="grid grid-cols-1 md:grid-cols-6 gap-3">
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Pilih Siswa PKL di Instansi Anda</label>
+            <select id="dudikaSelectSiswa" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Disiplin</label>
+            <input id="nDisiplin" type="number" min="0" max="100" required placeholder="0-100" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Kerjasama</label>
+            <input id="nKerjasama" type="number" min="0" max="100" required placeholder="0-100" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Teknis & K3</label>
+            <input id="nTeknis" type="number" min="0" max="100" required placeholder="0-100" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" />
+          </div>
+          <div class="flex items-end">
+            <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 rounded-xl text-sm shadow-sm transition">
+              ✓ Kirim Nilai
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- TAB DUDIKA 2: REKAP ABSEN SISWA DI INSTANSI -->
+    <div id="dudikaTabAbsen" class="hidden glass-card p-5 md:p-6 rounded-3xl border border-slate-200/80 shadow-sm overflow-x-auto space-y-4">
+      <div class="flex flex-wrap justify-between items-center gap-2">
+        <div>
+          <h3 class="font-bold text-base text-slate-900">Rekap Absensi Masuk & Pulang Siswa</h3>
+          <p class="text-xs text-slate-500">Catatan kehadiran harian siswa PKL yang ditempatkan di instansi Anda beserta GPS & foto bukti.</p>
+        </div>
+        <button onclick="exportRekapAbsensiXLSX()" class="bg-blue-800 hover:bg-blue-900 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">⬇ Export Excel (.XLSX)</button>
+      </div>
+      <table class="w-full text-sm text-left border-collapse">
+        <thead>
+          <tr class="bg-slate-100 text-slate-700 border-b">
+            <th class="p-3">Nama Siswa & Kelas</th>
+            <th class="p-3">Presensi</th>
+            <th class="p-3">Tanggal & Waktu</th>
+            <th class="p-3">Koordinat Lokasi</th>
+            <th class="p-3 text-center">Foto Bukti</th>
+          </tr>
+        </thead>
+        <tbody id="dudikaAbsensiTable"></tbody>
+      </table>
+    </div>
+
+    <!-- TAB DUDIKA 3: REKAP & PARAF JURNAL HARIAN -->
+    <div id="dudikaTabJurnal" class="hidden glass-card p-5 md:p-6 rounded-3xl border border-slate-200/80 shadow-sm overflow-x-auto space-y-4">
+      <div class="flex flex-wrap justify-between items-center gap-2">
+        <div>
+          <h3 class="font-bold text-base text-slate-900">Rekap & Paraf Logbook Harian Siswa</h3>
+          <p class="text-xs text-slate-500">Berikan paraf persetujuan pada jurnal kegiatan harian siswa di tempat kerja Anda.</p>
+        </div>
+        <button onclick="exportRekapJurnalXLSX()" class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">⬇ Export Excel (.XLSX)</button>
+      </div>
+      <table class="w-full text-sm text-left border-collapse">
+        <thead>
+          <tr class="bg-slate-100 text-slate-700 border-b">
+            <th class="p-3">Nama Siswa</th>
+            <th class="p-3">Kelas</th>
+            <th class="p-3">Tanggal</th>
+            <th class="p-3">Pekerjaan & Alat</th>
+            <th class="p-3">Paraf DUDIKA</th>
+          </tr>
+        </thead>
+        <tbody id="dudikaJurnalTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  const isFirebaseConfigured = FIREBASE_DB_URL && FIREBASE_DB_URL.startsWith("https://");
+  let currentUser = null;
+  let dbCache = { users: {}, journals: {}, attendance: {}, grades: {}, presence: {}, reportsMeta: {} };
+  let selectedUserKeys = new Set();
+  const MAX_GURU_CHANGES = 3;
+
+  // State khusus Modal Absensi (Tanggal/Waktu + GPS + Foto)
+  let pendingAbsenTipe = "Masuk";
+  let absenClockTimer = null;
+  let absenCurrentCoords = null;
+  let absenCompressedPhotoBase64 = "";
+
+  // =========================================================================
+  // INISIALISASI DROPDOWN KELAS LENGKAP (TKJ, TSM, DKV, TITL)
+  // =========================================================================
+  function populateAllKelasDropdowns() {
+    const classSelectIds = ["regKelas", "profKelas", "admEditKelas"];
+    const optionsHtml = DAFTAR_KELAS_PKL.map(k => `<option value="${k}">${k}</option>`).join("");
+    classSelectIds.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = optionsHtml;
+    });
+
+    const filterSelectIds = ["adminRekapKelasFilter", "adminAbsenKelasFilter", "adminJurnalKelasFilter"];
+    const filterHtml = `<option value="all">Semua Kelas</option>` + optionsHtml;
+    filterSelectIds.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        const prev = el.value || "all";
+        el.innerHTML = filterHtml;
+        el.value = prev;
+      }
+    });
+  }
+  populateAllKelasDropdowns();
+
+  // =========================================================================
+  // FUNGSI MODAL ABSENSI (TANGGAL HARI ITU + KOORDINAT GPS + FOTO BUKTI)
+  // =========================================================================
+  function formatTanggalIndonesia(dateObj) {
+    return dateObj.toLocaleDateString("id-ID", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+  }
+
+  function formatJamIndonesia(dateObj) {
+    return dateObj.toLocaleTimeString("id-ID", {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit"
+    }) + " WIB";
+  }
+
+  function updateAbsenLiveClock() {
+    const now = new Date();
+    const dateEl = document.getElementById("absenLiveDate");
+    const timeEl = document.getElementById("absenLiveTime");
+    if (dateEl) dateEl.textContent = formatTanggalIndonesia(now);
+    if (timeEl) timeEl.textContent = formatJamIndonesia(now);
+  }
+
+  function openAbsenModal(tipe) {
+    pendingAbsenTipe = tipe;
+    absenCurrentCoords = null;
+    absenCompressedPhotoBase64 = "";
+
+    const badge = document.getElementById("absenModalBadge");
+    const title = document.getElementById("absenModalTitle");
+    const submitBtn = document.getElementById("btnSubmitAbsenFinal");
+    const manualInput = document.getElementById("absenManualCoordsInput");
+    if (manualInput) manualInput.value = "";
+
+    if (tipe === "Masuk") {
+      badge.className = "text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+      badge.textContent = "Presensi Masuk";
+      title.textContent = "Konfirmasi Absen Masuk PKL";
+      submitBtn.className = "flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm shadow-md transition";
+    } else {
+      badge.className = "text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800";
+      badge.textContent = "Presensi Pulang";
+      title.textContent = "Konfirmasi Absen Pulang PKL";
+      submitBtn.className = "flex-1 bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 rounded-xl text-sm shadow-md transition";
+    }
+
+    clearAbsenPhoto();
+    updateAbsenLiveClock();
+    if (absenClockTimer) clearInterval(absenClockTimer);
+    absenClockTimer = setInterval(updateAbsenLiveClock, 1000);
+
+    document.getElementById("absenModal").classList.remove("hidden");
+    refreshAbsenLocation();
+  }
+
+  function closeAbsenModal() {
+    if (absenClockTimer) {
+      clearInterval(absenClockTimer);
+      absenClockTimer = null;
+    }
+    document.getElementById("absenModal").classList.add("hidden");
+  }
+
+  function parseManualCoords(rawText) {
+    const match = rawText.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+    const resultEl = document.getElementById("absenGpsResult");
+    const coordsText = document.getElementById("absenCoordsText");
+    const accText = document.getElementById("absenAccuracyText");
+    const mapLink = document.getElementById("absenMapsLink");
+
+    if (match) {
+      const lat = Number(parseFloat(match[1]).toFixed(6));
+      const lng = Number(parseFloat(match[2]).toFixed(6));
+      absenCurrentCoords = { lat, lng, accuracy: null };
+      resultEl.classList.remove("hidden");
+      coordsText.textContent = `${lat}, ${lng}`;
+      accText.textContent = "Sumber: Koordinat salinan Google Maps";
+      mapLink.href = `https://www.google.com/maps?q=${lat},${lng}`;
+    } else {
+      absenCurrentCoords = null;
+      resultEl.classList.add("hidden");
+    }
+  }
+
+  function refreshAbsenLocation() {
+    const statusEl = document.getElementById("absenGpsStatus");
+    const resultEl = document.getElementById("absenGpsResult");
+    const manualBox = document.getElementById("absenManualGpsBox");
+    const coordsText = document.getElementById("absenCoordsText");
+    const accText = document.getElementById("absenAccuracyText");
+    const mapLink = document.getElementById("absenMapsLink");
+
+    resultEl.classList.add("hidden");
+    manualBox.classList.add("hidden");
+    statusEl.classList.remove("hidden");
+    statusEl.className = "text-xs text-blue-800 font-medium";
+    statusEl.textContent = "⏳ Sedang mengunci titik koordinat GPS perangkat...";
+
+    if (!navigator.geolocation) {
+      statusEl.className = "text-xs text-rose-700 font-semibold";
+      statusEl.textContent = "Browser tidak mendukung GPS otomatis. Gunakan mode cadangan di bawah:";
+      manualBox.classList.remove("hidden");
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = Number(pos.coords.latitude.toFixed(6));
+        const lng = Number(pos.coords.longitude.toFixed(6));
+        const acc = Math.round(pos.coords.accuracy || 0);
+        absenCurrentCoords = { lat, lng, accuracy: acc };
+
+        statusEl.classList.add("hidden");
+        resultEl.classList.remove("hidden");
+        coordsText.textContent = `${lat}, ${lng}`;
+        accText.textContent = `Akurasi sinyal GPS: ±${acc} meter`;
+        mapLink.href = `https://www.google.com/maps?q=${lat},${lng}`;
+      },
+      () => {
+        absenCurrentCoords = null;
+        statusEl.className = "text-xs text-amber-800 font-semibold leading-snug";
+        statusEl.textContent = "⚠ Akses GPS otomatis dibatasi oleh kotak embed Google Sites. Silakan tempel koordinat dari aplikasi Google Maps:";
+        manualBox.classList.remove("hidden");
+      },
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+    );
+  }
+
+  function clearAbsenPhoto() {
+    absenCompressedPhotoBase64 = "";
+    const input = document.getElementById("absenPhotoInput");
+    if (input) input.value = "";
+    document.getElementById("absenPhotoPreviewBox").classList.add("hidden");
+    document.getElementById("absenPhotoPreview").src = "";
+  }
+
+  function handleAbsenPhotoChange(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      showPopupAlert("Format Tidak Valid", "Harap ambil atau pilih file foto gambar.", "error");
+      clearAbsenPhoto();
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function (evt) {
+      const img = new Image();
+      img.onload = function () {
+        const maxWidth = 640;
+        const scale = img.width > maxWidth ? (maxWidth / img.width) : 1;
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        const now = new Date();
+        const stampLine1 = `${formatTanggalIndonesia(now)} • ${formatJamIndonesia(now)}`;
+        const stampLine2 = absenCurrentCoords
+          ? `GPS: ${absenCurrentCoords.lat}, ${absenCurrentCoords.lng} | ${currentUser ? currentUser.name : ""}`
+          : `Lokasi: ${currentUser ? currentUser.tempat : "-"} | ${currentUser ? currentUser.name : ""}`;
+
+        const barHeight = 36;
+        ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+        ctx.fillRect(0, canvas.height - barHeight, canvas.width, barHeight);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillText(stampLine1, 8, canvas.height - 20);
+        ctx.fillStyle = "#fde047";
+        ctx.font = "10px monospace";
+        ctx.fillText(stampLine2, 8, canvas.height - 7);
+
+        absenCompressedPhotoBase64 = canvas.toDataURL("image/jpeg", 0.68);
+        document.getElementById("absenPhotoPreview").src = absenCompressedPhotoBase64;
+        document.getElementById("absenPhotoWatermarkInfo").textContent = `${stampLine1} | ${stampLine2}`;
+        document.getElementById("absenPhotoPreviewBox").classList.remove("hidden");
+      };
+      img.src = evt.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function submitAbsenWithProof(e) {
+    e.preventDefault();
+    if (!currentUser) return;
+
+    if (!absenCompressedPhotoBase64) {
+      showPopupAlert("Foto Bukti Wajib Diisi", "Silakan ambil foto bukti kehadiran terlebih dahulu sebelum menyimpan absen.", "error");
+      return;
+    }
+
+    if (!absenCurrentCoords) {
+      const lanjutTanpaGps = await showPopupConfirm(
+        "Koordinat GPS Belum Terisi",
+        "Titik koordinat lokasi belum terdeteksi atau ditempel. Apakah Anda tetap ingin menyimpan absen hanya dengan Tanggal/Waktu & Foto Bukti?",
+        "Ya, Tetap Simpan",
+        "warning"
+      );
+      if (!lanjutTanpaGps) return;
+    }
+
+    const btn = document.getElementById("btnSubmitAbsenFinal");
+    btn.disabled = true;
+    btn.textContent = "Menyimpan Bukti Absen...";
+
+    try {
+      const now = new Date();
+      const isoDate = now.toISOString().slice(0, 10);
+      const tanggalText = formatTanggalIndonesia(now);
+      const jamText = formatJamIndonesia(now);
+      const key = `${currentUser.id}_${isoDate}_${pendingAbsenTipe}`;
+
+      const payload = {
+        siswaId: currentUser.id,
+        nama: currentUser.name,
+        kelas: currentUser.kelas || "-",
+        tempat: currentUser.tempat || "-",
+        guru: currentUser.guru || "-",
+        tipe: pendingAbsenTipe,
+        tanggalIso: isoDate,
+        tanggalText,
+        jamText,
+        waktu: `${tanggalText}, ${jamText}`,
+        lat: absenCurrentCoords ? absenCurrentCoords.lat : null,
+        lng: absenCurrentCoords ? absenCurrentCoords.lng : null,
+        accuracy: absenCurrentCoords ? absenCurrentCoords.accuracy : null,
+        photoData: absenCompressedPhotoBase64
+      };
+
+      await dbPut(`attendance/${key}`, payload);
+      closeAbsenModal();
+      showPopupAlert(
+        `Absen ${pendingAbsenTipe} Tercatat`,
+        `Tanggal: ${tanggalText}\nWaktu: ${jamText}${absenCurrentCoords ? `\nKoordinat: ${absenCurrentCoords.lat}, ${absenCurrentCoords.lng}` : ""}\nFoto bukti kehadiran berhasil disimpan.`,
+        "success"
+      );
+      await syncAll();
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "✓ Simpan Bukti Absen";
+    }
+  }
+
+  function openPhotoViewer(attKey) {
+    const item = dbCache.attendance[attKey];
+    if (!item || !item.photoData) {
+      showPopupAlert("Foto Tidak Tersedia", "Data foto bukti absen tidak ditemukan.", "error");
+      return;
+    }
+    document.getElementById("photoViewerTitle").textContent = `Bukti Absen ${item.tipe} — ${item.nama || "-"}`;
+    document.getElementById("photoViewerSub").textContent = `${item.waktu || "-"} • ${item.tempat || "-"}`;
+    document.getElementById("photoViewerImg").src = item.photoData;
+
+    const mapBtn = document.getElementById("photoViewerMapBtn");
+    if (item.lat != null && item.lng != null) {
+      mapBtn.href = `https://www.google.com/maps?q=${item.lat},${item.lng}`;
+      mapBtn.classList.remove("hidden");
+    } else {
+      mapBtn.classList.add("hidden");
+    }
+    document.getElementById("photoViewerModal").classList.remove("hidden");
+  }
+
+  function closePhotoViewer() {
+    document.getElementById("photoViewerModal").classList.add("hidden");
+  }
+
+  function renderLocationCellHTML(a) {
+    if (a.lat != null && a.lng != null) {
+      return `<div class="space-y-0.5">
+        <a href="https://www.google.com/maps?q=${a.lat},${a.lng}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:text-blue-900 underline">
+          📍 ${a.lat}, ${a.lng}
+        </a>
+        ${a.accuracy ? `<p class="text-[10px] text-slate-400">Akurasi ±${a.accuracy}m</p>` : ""}
+      </div>`;
+    }
+    return `<span class="text-xs text-slate-400 italic">Tidak terdeteksi</span>`;
+  }
+
+  function renderPhotoCellHTML(attKey, a) {
+    if (a.photoData) {
+      return `<button type="button" onclick="openPhotoViewer('${attKey}')" class="group inline-flex flex-col items-center gap-1">
+        <img src="${a.photoData}" alt="Bukti" class="w-12 h-12 rounded-xl object-cover border border-slate-300 group-hover:ring-2 group-hover:ring-blue-500 transition" />
+        <span class="text-[10px] font-bold text-blue-800 group-hover:underline">Perbesar</span>
+      </button>`;
+    }
+    return `<span class="text-xs text-slate-400">-</span>`;
+  }
+
+  // =========================================================================
+  // FUNGSI POPUP KUSTOM (BEBAS BLOKIR SANDBOX GOOGLE SITES)
+  // =========================================================================
+  function showPopupAlert(title, message, type = "info") {
+    const modal = document.getElementById("customAlertModal");
+    const icon = document.getElementById("customAlertIcon");
+    const titleEl = document.getElementById("customAlertTitle");
+    const msgEl = document.getElementById("customAlertMessage");
+    const btn = document.getElementById("customAlertBtn");
+
+    titleEl.textContent = title;
+    msgEl.textContent = message;
+
+    if (type === "error") {
+      icon.className = "mx-auto w-12 h-12 rounded-2xl flex items-center justify-center text-2xl font-bold bg-rose-100 text-rose-600";
+      icon.textContent = "✕";
+      btn.className = "w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-2.5 rounded-xl text-sm";
+    } else if (type === "success") {
+      icon.className = "mx-auto w-12 h-12 rounded-2xl flex items-center justify-center text-2xl font-bold bg-emerald-100 text-emerald-600";
+      icon.textContent = "✓";
+      btn.className = "w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm";
+    } else {
+      icon.className = "mx-auto w-12 h-12 rounded-2xl flex items-center justify-center text-2xl font-bold bg-blue-100 text-blue-800";
+      icon.textContent = "i";
+      btn.className = "w-full bg-blue-900 hover:bg-blue-800 text-white font-semibold py-2.5 rounded-xl text-sm";
+    }
+
+    modal.classList.remove("hidden");
+  }
+
+  function closeCustomAlert() {
+    document.getElementById("customAlertModal").classList.add("hidden");
+  }
+
+  function showPopupConfirm(title, message, yesLabel = "Ya, Hapus Data", variant = "danger") {
+    return new Promise((resolve) => {
+      const modal = document.getElementById("customConfirmModal");
+      const icon = document.getElementById("customConfirmIcon");
+      document.getElementById("customConfirmTitle").textContent = title;
+      document.getElementById("customConfirmMessage").textContent = message;
+      const yesBtn = document.getElementById("customConfirmYesBtn");
+      const noBtn = document.getElementById("customConfirmNoBtn");
+      yesBtn.textContent = yesLabel;
+
+      if (variant === "warning") {
+        icon.className = "w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl font-bold shrink-0";
+        yesBtn.className = "flex-1 bg-blue-900 hover:bg-blue-800 text-white font-semibold py-2.5 rounded-xl text-sm";
+      } else {
+        icon.className = "w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-xl font-bold shrink-0";
+        yesBtn.className = "flex-1 bg-rose-600 hover:bg-rose-700 text-white font-semibold py-2.5 rounded-xl text-sm";
+      }
+
+      const cleanup = (result) => {
+        modal.classList.add("hidden");
+        yesBtn.onclick = null;
+        noBtn.onclick = null;
+        resolve(result);
+      };
+
+      yesBtn.onclick = () => cleanup(true);
+      noBtn.onclick = () => cleanup(false);
+      modal.classList.remove("hidden");
+    });
+  }
+
+  function showPopupPrompt(defaultValue = "", options = {}) {
+    return new Promise((resolve) => {
+      const modal = document.getElementById("customPromptModal");
+      const titleEl = document.getElementById("customPromptTitle");
+      const descEl = document.getElementById("customPromptDesc");
+      const input = document.getElementById("customPromptInput");
+      const okBtn = document.getElementById("customPromptOkBtn");
+      const cancelBtn = document.getElementById("customPromptCancelBtn");
+
+      titleEl.textContent = options.title || "Catatan Bimbingan Guru";
+      descEl.textContent = options.desc || "Tambahkan catatan umpan balik untuk jurnal siswa ini (opsional):";
+      input.placeholder = options.placeholder || "Contoh: Bagus, pertahankan.";
+      okBtn.textContent = options.okLabel || "Simpan Status";
+      input.value = defaultValue;
+
+      const cleanup = (val) => {
+        modal.classList.add("hidden");
+        okBtn.onclick = null;
+        cancelBtn.onclick = null;
+        resolve(val);
+      };
+
+      okBtn.onclick = () => cleanup(input.value);
+      cancelBtn.onclick = () => cleanup(null);
+      modal.classList.remove("hidden");
+      input.focus();
+    });
+  }
+
+  function getPimpinanByTempat(tempatName) {
+    if (!tempatName) return "";
+    const users = Object.values(dbCache.users || {}).filter(Boolean);
+    const dudikaMatch = users.find(u => u.role === "dudika" && u.tempat === tempatName && u.pimpinan);
+    if (dudikaMatch) return dudikaMatch.pimpinan;
+    const siswaMatch = users.find(u => u.role === "siswa" && u.tempat === tempatName && u.pimpinanDudika);
+    return siswaMatch ? siswaMatch.pimpinanDudika : "";
+  }
+
+  function refreshDynamicDropdowns() {
+    const tSelect = document.getElementById("regTempatSelect");
+    const gSelect = document.getElementById("regGuruSelect");
+    const admGuruSelect = document.getElementById("admEditGuru");
+    const profGuruSelect = document.getElementById("profGuruSelect");
+
+    const dbUsers = Object.values(dbCache.users || {}).filter(Boolean);
+    const guruNames = [...new Set(
+      dbUsers.filter(u => u.role === "guru" && u.name).map(u => u.name)
+    )].sort();
+
+    const tempatNames = [...new Set(
+      dbUsers.filter(u => (u.role === "dudika" || u.role === "siswa") && u.tempat).map(u => u.tempat)
+    )].sort();
+
+    tSelect.innerHTML = tempatNames.length
+      ? tempatNames.map(tempat => `<option value="${tempat}">${tempat}</option>`).join("")
+      : `<option value="">-- Belum ada data DUDIKA (Hubungi Admin) --</option>`;
+
+    const guruOptionsHtml = guruNames.length
+      ? guruNames.map(name => `<option value="${name}">${name}</option>`).join("")
+      : `<option value="">-- Belum ada data Guru (Hubungi Admin) --</option>`;
+
+    gSelect.innerHTML = guruOptionsHtml;
+    admGuruSelect.innerHTML = guruOptionsHtml;
+    if (profGuruSelect) profGuruSelect.innerHTML = guruOptionsHtml;
+  }
+
+  async function preloadUsersForRegistration() {
+    dbCache.users = await dbGet("users");
+    refreshDynamicDropdowns();
+  }
+
+  preloadUsersForRegistration();
+
+  function updateLoginHint() {
+    const role = document.getElementById("loginRole").value;
+    const label = document.getElementById("loginIdLabel");
+    const input = document.getElementById("loginId");
+    const hint = document.getElementById("loginHintText");
+    if (role === "siswa") {
+      label.textContent = "NISN Siswa";
+      input.placeholder = "Contoh: 0091444386";
+      hint.textContent = "Masukkan NISN terdaftar Anda. PIN standar awal: 1234";
+    } else if (role === "guru") {
+      label.textContent = "ID Guru Pembimbing";
+      input.placeholder = "Masukkan ID Guru Pembimbing";
+      hint.textContent = "Gunakan ID Guru Pembimbing yang diberikan oleh Pokja PKL.";
+    } else if (role === "dudika") {
+      label.textContent = "ID Instansi / DUDIKA";
+      input.placeholder = "Masukkan ID Instansi / DUDIKA";
+      hint.textContent = "Gunakan ID DUDIKA yang diberikan oleh pihak sekolah.";
+    } else {
+      label.textContent = "ID Admin Sekolah";
+      input.placeholder = "Masukkan ID Admin (Default: admin)";
+      hint.textContent = "Masukkan ID dan PIN Admin Pokja PKL (Default: admin / 1234).";
+    }
+  }
+
+  async function dbGet(path) {
+    if (isFirebaseConfigured) {
+      const res = await fetch(`${FIREBASE_DB_URL}/${path}.json`);
+      return (await res.json()) || {};
+    }
+    return JSON.parse(localStorage.getItem("epkl_" + path) || "{}");
+  }
+
+  async function dbPut(path, data) {
+    if (isFirebaseConfigured) {
+      await fetch(`${FIREBASE_DB_URL}/${path}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+    } else {
+      const parts = path.split("/");
+      if (parts.length === 1) {
+        localStorage.setItem("epkl_" + parts[0], JSON.stringify(data));
+      } else {
+        const root = JSON.parse(localStorage.getItem("epkl_" + parts[0]) || "{}");
+        root[parts[1]] = data;
+        localStorage.setItem("epkl_" + parts[0], JSON.stringify(root));
+      }
+    }
+  }
+
+  async function dbDelete(path) {
+    if (isFirebaseConfigured) {
+      await fetch(`${FIREBASE_DB_URL}/${path}.json`, { method: "DELETE" });
+    } else {
+      const parts = path.split("/");
+      if (parts.length === 1) {
+        localStorage.removeItem("epkl_" + parts[0]);
+      } else {
+        const root = JSON.parse(localStorage.getItem("epkl_" + parts[0]) || "{}");
+        delete root[parts[1]];
+        localStorage.setItem("epkl_" + parts[0], JSON.stringify(root));
+      }
+    }
+  }
+
+  // =========================================================================
+  // STATUS ONLINE / OFFLINE REAL-TIME (HEARTBEAT)
+  // =========================================================================
+  async function updateMyPresence(isOnline) {
+    if (!currentUser) return;
+    const key = `${currentUser.role}_${currentUser.id}`;
+    await dbPut(`presence/${key}`, {
+      online: isOnline,
+      lastSeen: Date.now(),
+      name: currentUser.name,
+      role: currentUser.role
+    });
+  }
+
+  function isUserOnline(role, id) {
+    const p = dbCache.presence[`${role}_${id}`];
+    if (!p || !p.online) return false;
+    return (Date.now() - (p.lastSeen || 0)) < 50000;
+  }
+
+  function getStatusBadgeHTML(role, id) {
+    const online = isUserOnline(role, id);
+    const p = dbCache.presence[`${role}_${id}`];
+    if (online) {
+      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 whitespace-nowrap">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Online
+      </span>`;
+    }
+    const lastText = p && p.lastSeen ? new Date(p.lastSeen).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : "";
+    return `<span title="${lastText ? 'Terakhir aktif: ' + lastText : 'Belum pernah login'}" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-500 whitespace-nowrap">
+      <span class="w-2 h-2 rounded-full bg-slate-400"></span> Offline
+    </span>`;
+  }
+
+  window.addEventListener("beforeunload", () => {
+    if (currentUser && isFirebaseConfigured) {
+      const key = `${currentUser.role}_${currentUser.id}`;
+      fetch(`${FIREBASE_DB_URL}/presence/${key}.json`, {
+        method: "PUT",
+        keepalive: true,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ online: false, lastSeen: Date.now(), name: currentUser.name, role: currentUser.role })
+      });
+    }
+  });
+
+  async function syncAll() {
+    if (currentUser) await updateMyPresence(true);
+    dbCache.users = await dbGet("users");
+    dbCache.journals = await dbGet("journals");
+    dbCache.attendance = await dbGet("attendance");
+    dbCache.grades = await dbGet("grades");
+    dbCache.presence = await dbGet("presence");
+    dbCache.reportsMeta = await dbGet("reportsMeta");
+
+    refreshDynamicDropdowns();
+
+    if (currentUser) {
+      const latestSelf = dbCache.users[`${currentUser.role}_${currentUser.id}`];
+      if (latestSelf) currentUser = latestSelf;
+      document.getElementById("navUserName").textContent = `${currentUser.name} (${currentUser.role.toUpperCase()})`;
+      renderDashboard();
+    }
+  }
+
+  // =========================================================================
+  // SWITCH TAB DI MASING-MASING PERAN USER
+  // =========================================================================
+  function setTabButtonStates(buttonIds, activeId) {
+    buttonIds.forEach(id => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      btn.className = (id === activeId)
+        ? "px-4 py-2.5 rounded-xl text-xs md:text-sm font-bold transition tab-pill-active"
+        : "px-4 py-2.5 rounded-xl text-xs md:text-sm font-semibold transition tab-pill-idle";
+    });
+  }
+
+  function switchAdminTab(tab) {
+    document.getElementById("adminTabRekap").classList.toggle("hidden", tab !== "rekap");
+    document.getElementById("adminTabAbsen").classList.toggle("hidden", tab !== "absen");
+    document.getElementById("adminTabJurnal").classList.toggle("hidden", tab !== "jurnal");
+    document.getElementById("adminTabUsers").classList.toggle("hidden", tab !== "users");
+
+    const mapBtn = { rekap: "btnAdminTabRekap", absen: "btnAdminTabAbsen", jurnal: "btnAdminTabJurnal", users: "btnAdminTabUsers" };
+    setTabButtonStates(Object.values(mapBtn), mapBtn[tab]);
+
+    if (tab === "absen") renderAdminAbsenTab();
+    if (tab === "jurnal") renderAdminJurnalTab();
+    if (tab === "users") renderAdminUsersTable();
+  }
+
+  function switchSiswaTab(tab) {
+    document.getElementById("siswaTabUtama").classList.toggle("hidden", tab !== "utama");
+    document.getElementById("siswaTabAbsen").classList.toggle("hidden", tab !== "absen");
+    document.getElementById("siswaTabJurnal").classList.toggle("hidden", tab !== "jurnal");
+
+    const mapBtn = { utama: "btnSiswaTabUtama", absen: "btnSiswaTabAbsen", jurnal: "btnSiswaTabJurnal" };
+    setTabButtonStates(Object.values(mapBtn), mapBtn[tab]);
+  }
+
+  function switchGuruTab(tab) {
+    document.getElementById("guruTabUtama").classList.toggle("hidden", tab !== "utama");
+    document.getElementById("guruTabAbsen").classList.toggle("hidden", tab !== "absen");
+    document.getElementById("guruTabJurnal").classList.toggle("hidden", tab !== "jurnal");
+
+    const mapBtn = { utama: "btnGuruTabUtama", absen: "btnGuruTabAbsen", jurnal: "btnGuruTabJurnal" };
+    setTabButtonStates(Object.values(mapBtn), mapBtn[tab]);
+  }
+
+  function switchDudikaTab(tab) {
+    document.getElementById("dudikaTabUtama").classList.toggle("hidden", tab !== "utama");
+    document.getElementById("dudikaTabAbsen").classList.toggle("hidden", tab !== "absen");
+    document.getElementById("dudikaTabJurnal").classList.toggle("hidden", tab !== "jurnal");
+
+    const mapBtn = { utama: "btnDudikaTabUtama", absen: "btnDudikaTabAbsen", jurnal: "btnDudikaTabJurnal" };
+    setTabButtonStates(Object.values(mapBtn), mapBtn[tab]);
+  }
+
+  // =========================================================================
+  // EKSPOR & TEMPLAT EXCEL ASLI (.XLSX) MENGGUNAKAN SHEETJS
+  // =========================================================================
+  function triggerXLSXDownload(filename, sheetName, rows) {
+    if (typeof XLSX === "undefined") {
+      showPopupAlert("Pustaka Excel Belum Siap", "Gagal memuat pustaka SheetJS. Periksa koneksi internet Anda lalu coba lagi.", "error");
+      return;
+    }
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+
+    // Hitung lebar kolom otomatis agar rapi saat dibuka di Microsoft Excel
+    const colWidths = (rows[0] || []).map((_, colIdx) => {
+      let maxLen = 10;
+      rows.forEach(r => {
+        const val = String(r[colIdx] ?? "");
+        if (val.length > maxLen) maxLen = Math.min(val.length, 48);
+      });
+      return { wch: maxLen + 3 };
+    });
+    ws["!cols"] = colWidths;
+
+    XLSX.utils.book_append_sheet(wb, ws, sheetName.slice(0, 31));
+    XLSX.writeFile(wb, filename);
+  }
+
+  function downloadTemplateGuruXLSX() {
+    const rows = [
+      ["id", "name", "phone", "pin"],
+      ["guru_contoh1", "Budi Santoso, S.Pd", "081234567890", "1234"],
+      ["guru_contoh2", "Siti Aminah, S.Kom", "085298765432", "1234"]
+    ];
+    triggerXLSXDownload("Template_Upload_Data_Guru_EPKL.xlsx", "Data Guru", rows);
+  }
+
+  function downloadTemplateDudikaXLSX() {
+    const rows = [
+      ["id", "name", "tempat", "pimpinan", "jabatan", "phone", "pin"],
+      ["dudika_contoh1", "Hendra Wijaya", "STUDIO KREATIF PARITTIGA", "Bpk. Ahmad Fauzi, S.T.", "Kepala Produksi", "081211112222", "1234"],
+      ["dudika_contoh2", "Rina Marlina", "BENGKEL MOTOR JAYA", "Ibu Hj. Fatimah", "Kepala Mekanik", "085233334444", "1234"]
+    ];
+    triggerXLSXDownload("Template_Upload_Data_DUDIKA_EPKL.xlsx", "Data DUDIKA", rows);
+  }
+
+  function handleUploadUsersExcel(roleType) {
+    const inputEl = document.getElementById(roleType === "guru" ? "fileUploadGuruExcel" : "fileUploadDudikaExcel");
+    const file = inputEl.files[0];
+    if (!file) {
+      showPopupAlert("File Belum Dipilih", `Silakan pilih file Excel (.xlsx / .csv) data ${roleType === "guru" ? "Guru Pembimbing" : "DUDIKA"} terlebih dahulu.`, "error");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = async function (evt) {
+      let rows = [];
+      try {
+        const data = new Uint8Array(evt.target.result);
+        const workbook = XLSX.read(data, { type: "array" });
+        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+        rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: "" });
+      } catch (err) {
+        showPopupAlert("Gagal Membaca File", "File tidak dapat dibaca. Pastikan formatnya adalah .xlsx, .xls, atau .csv yang valid.", "error");
+        return;
+      }
+
+      rows = rows.filter(r => Array.isArray(r) && r.some(cell => String(cell ?? "").trim() !== ""));
+      if (rows.length < 2) {
+        showPopupAlert("File Kosong / Tidak Valid", "Pastikan file berisi baris header di baris pertama dan minimal 1 baris data.", "error");
+        return;
+      }
+
+      const headers = rows[0].map(h => String(h ?? "").toLowerCase().replace(/[^a-z0-9_]/g, ""));
+      const idxId = headers.indexOf("id");
+      const idxName = headers.indexOf("name");
+      const idxPhone = headers.indexOf("phone");
+      const idxPin = headers.indexOf("pin");
+      const idxTempat = headers.indexOf("tempat");
+      const idxPimpinan = headers.indexOf("pimpinan");
+      const idxJabatan = headers.indexOf("jabatan");
+
+      if (idxId === -1 || idxName === -1 || (roleType === "dudika" && idxTempat === -1)) {
+        const reqCols = roleType === "guru" ? "id, name, phone, pin" : "id, name, tempat, pimpinan, jabatan, phone, pin";
+        showPopupAlert(
+          "Format Kolom Tidak Sesuai",
+          `Header kolom pada file tidak sesuai dengan templat database.\n\nGunakan kolom wajib: ${reqCols}\nSilakan unduh templat resmi (.XLSX) yang tersedia.`,
+          "error"
+        );
+        return;
+      }
+
+      const latestUsers = await dbGet("users");
+      const parsedMap = new Map();
+      let skippedCount = 0;
+
+      for (let i = 1; i < rows.length; i++) {
+        const cols = rows[i];
+        const rawId = String(cols[idxId] ?? "").trim().replace(/[.#$\[\]\/]/g, "_");
+        const rawName = String(cols[idxName] ?? "").trim();
+        const rawTempat = idxTempat !== -1 ? String(cols[idxTempat] ?? "").trim() : "";
+
+        if (!rawId || !rawName || (roleType === "dudika" && !rawTempat)) {
+          skippedCount++;
+          continue;
+        }
+
+        const rawPin = idxPin !== -1 && String(cols[idxPin] ?? "").trim() ? String(cols[idxPin]).trim() : "1234";
+        const rawPhone = idxPhone !== -1 ? String(cols[idxPhone] ?? "").trim() : "";
+        const rawPimpinan = idxPimpinan !== -1 ? String(cols[idxPimpinan] ?? "").trim() : "";
+        const rawJabatan = idxJabatan !== -1 ? String(cols[idxJabatan] ?? "").trim() : "";
+
+        const userObj = roleType === "guru"
+          ? { id: rawId, role: "guru", name: rawName, phone: rawPhone, pin: rawPin }
+          : { id: rawId, role: "dudika", name: rawName, tempat: rawTempat, pimpinan: rawPimpinan, jabatan: rawJabatan, phone: rawPhone, pin: rawPin };
+
+        parsedMap.set(`${roleType}_${rawId}`, userObj);
+      }
+
+      if (parsedMap.size === 0) {
+        showPopupAlert("Tidak Ada Data Valid", "Tidak ditemukan baris data yang lengkap untuk diunggah.", "error");
+        return;
+      }
+
+      let overwriteCount = 0;
+      let newCount = 0;
+      const duplicateSampleNames = [];
+
+      for (const [key, item] of parsedMap.entries()) {
+        if (latestUsers[key]) {
+          overwriteCount++;
+          if (duplicateSampleNames.length < 5) {
+            duplicateSampleNames.push(`• ${item.id} (${latestUsers[key].name} → ${item.name})`);
+          }
+        } else {
+          newCount++;
+        }
+      }
+
+      const labelKategori = roleType === "guru" ? "Guru Pembimbing" : "Pembimbing DUDIKA";
+      let confirmMessage = `Ditemukan ${parsedMap.size} data ${labelKategori} valid dari file Excel:\n• Data baru yang akan ditambahkan: ${newCount} data\n• Data lama dengan ID sama yang akan ditimpa: ${overwriteCount} data`;
+      if (skippedCount > 0) confirmMessage += `\n• Baris kosong/tidak lengkap dilewati: ${skippedCount} baris`;
+
+      if (overwriteCount > 0) {
+        confirmMessage += `\n\n⚠ TERDETEKSI ${overwriteCount} DATA LAMA YANG SAMA:\n${duplicateSampleNames.join("\n")}${overwriteCount > 5 ? `\n...dan ${overwriteCount - 5} data lainnya.` : ""}\n\nApakah Anda ingin MENIMPA data lama tersebut dengan data yang baru?`;
+      } else {
+        confirmMessage += `\n\nLanjutkan menyimpan ${newCount} data baru ke database?`;
+      }
+
+      const agreed = await showPopupConfirm(
+        overwriteCount > 0 ? `Konfirmasi Timpa ${overwriteCount} Data Lama` : `Konfirmasi Upload ${newCount} Data Baru`,
+        confirmMessage,
+        overwriteCount > 0 ? `Ya, Timpa (${overwriteCount}) & Simpan` : "Ya, Simpan Data",
+        "warning"
+      );
+
+      if (!agreed) {
+        inputEl.value = "";
+        return;
+      }
+
+      const guruNameUpdates = [];
+      for (const [key, newObj] of parsedMap.entries()) {
+        if (roleType === "guru" && latestUsers[key] && latestUsers[key].name !== newObj.name) {
+          guruNameUpdates.push({ oldName: latestUsers[key].name, newName: newObj.name });
+        }
+        latestUsers[key] = newObj;
+      }
+
+      if (guruNameUpdates.length > 0) {
+        for (const u of Object.values(latestUsers)) {
+          if (u && u.role === "siswa") {
+            const match = guruNameUpdates.find(g => g.oldName === u.guru);
+            if (match) u.guru = match.newName;
+          }
+        }
+      }
+
+      await dbPut("users", latestUsers);
+      inputEl.value = "";
+      showPopupAlert("Upload Data Berhasil", `Data ${labelKategori} berhasil disimpan (${newCount} baru, ${overwriteCount} diperbarui).`, "success");
+      await syncAll();
+      renderAdminUsersTable();
+    };
+
+    reader.readAsArrayBuffer(file);
+  }
+
+  function exportRekapNilaiXLSX() {
+    let siswaList = Object.values(dbCache.users).filter(u => u && u.role === "siswa");
+    if (currentUser && currentUser.role === "guru") {
+      siswaList = siswaList.filter(s => s.guru === currentUser.name);
+    }
+    const journals = Object.values(dbCache.journals);
+    const attendances = Object.values(dbCache.attendance);
+    const tglCetak = new Date().toISOString().slice(0, 10);
+
+    const rows = [[
+      "No", "NIS", "NISN", "Nama Lengkap Siswa", "Kelas",
+      "Tempat PKL (DUDIKA)", "Nama Pimpinan DUDIKA", "Lokasi", "Guru Pembimbing",
+      "Total Kehadiran", "Jurnal Tervalidasi", "Status Laporan PDF",
+      "Nilai Disiplin", "Nilai Kerjasama", "Nilai Teknis & K3",
+      "Nilai DUDIKA (60%)", "Nilai Guru (40%)", "Nilai Akhir PKL", "Predikat"
+    ]];
+
+    siswaList.forEach((s, idx) => {
+      const g = dbCache.grades[s.id] || {};
+      const rep = dbCache.reportsMeta[s.id];
+      const hadir = attendances.filter(a => a && a.siswaId === s.id && a.tipe === "Masuk").length;
+      const jurnalOk = journals.filter(j => j && j.siswaId === s.id && j.statusGuru === "Disetujui" && j.statusDudika === "Disetujui").length;
+      const nAkhirNum = (g.dudika != null && g.guru != null) ? Number(((g.dudika * 0.6) + (g.guru * 0.4)).toFixed(1)) : null;
+      const pimpinanNama = getPimpinanByTempat(s.tempat) || "-";
+
+      let predikat = "Belum Lengkap";
+      if (nAkhirNum !== null) {
+        if (nAkhirNum >= 90) predikat = "A (Sangat Baik)";
+        else if (nAkhirNum >= 80) predikat = "B (Baik)";
+        else if (nAkhirNum >= 70) predikat = "C (Cukup)";
+        else predikat = "D (Kurang)";
+      }
+
+      rows.push([
+        idx + 1, s.nis || "-", s.id, s.name, s.kelas || "-",
+        s.tempat || "-", pimpinanNama, s.lokasi || "-", s.guru || "-",
+        hadir, jurnalOk, rep ? `Sudah Unggah (${rep.fileName})` : "Belum Unggah",
+        g.disiplin ?? "-", g.kerjasama ?? "-", g.teknis ?? "-",
+        g.dudika ?? "-", g.guru ?? "-", nAkhirNum !== null ? nAkhirNum : "-", predikat
+      ]);
+    });
+
+    triggerXLSXDownload(`Rekap_Nilai_PKL_SMKN1_Parittiga_${tglCetak}.xlsx`, "Rekap Nilai PKL", rows);
+  }
+
+  function exportRekapAbsensiXLSX() {
+    const attendances = Object.values(dbCache.attendance).filter(Boolean).sort((a, b) => (a.waktu || "").localeCompare(b.waktu || ""));
+    const usersMap = {};
+    Object.values(dbCache.users).filter(u => u && u.role === "siswa").forEach(s => { usersMap[s.id] = s; });
+    const tglCetak = new Date().toISOString().slice(0, 10);
+
+    const rows = [[
+      "No", "NISN", "Nama Siswa", "Kelas", "Tempat PKL (DUDIKA)", "Guru Pembimbing",
+      "Jenis Presensi", "Tanggal & Waktu Tercatat", "Latitude", "Longitude", "Tautan Google Maps", "Status Foto Bukti"
+    ]];
+
+    let no = 1;
+    attendances.forEach(a => {
+      const s = usersMap[a.siswaId] || {};
+      if (currentUser) {
+        if (currentUser.role === "siswa" && a.siswaId !== currentUser.id) return;
+        if (currentUser.role === "guru" && s.guru !== currentUser.name) return;
+        if (currentUser.role === "dudika" && s.tempat !== currentUser.tempat) return;
+      }
+      const mapsUrl = (a.lat != null && a.lng != null) ? `https://www.google.com/maps?q=${a.lat},${a.lng}` : "-";
+      rows.push([
+        no++, a.siswaId, a.nama || s.name || "-", a.kelas || s.kelas || "-",
+        a.tempat || s.tempat || "-", a.guru || s.guru || "-", a.tipe, a.waktu,
+        a.lat ?? "-", a.lng ?? "-", mapsUrl, a.photoData ? "Ada Foto Bukti" : "Tidak Ada"
+      ]);
+    });
+
+    triggerXLSXDownload(`Rekap_Absensi_PKL_SMKN1_Parittiga_${tglCetak}.xlsx`, "Rekap Absensi", rows);
+  }
+
+  function exportRekapJurnalXLSX() {
+    const journals = Object.values(dbCache.journals).filter(Boolean).sort((a, b) => (a.tanggal || "").localeCompare(b.tanggal || ""));
+    const usersMap = {};
+    Object.values(dbCache.users).filter(u => u && u.role === "siswa").forEach(s => { usersMap[s.id] = s; });
+    const tglCetak = new Date().toISOString().slice(0, 10);
+
+    const rows = [[
+      "No", "Tanggal", "NISN", "Nama Siswa", "Kelas", "Tempat PKL (DUDIKA)", "Guru Pembimbing",
+      "Uraian Kegiatan", "Alat / Software", "Status DUDIKA", "Status Guru", "Catatan Guru"
+    ]];
+
+    let no = 1;
+    journals.forEach(j => {
+      const s = usersMap[j.siswaId] || {};
+      if (currentUser) {
+        if (currentUser.role === "siswa" && j.siswaId !== currentUser.id) return;
+        if (currentUser.role === "guru" && s.guru !== currentUser.name && j.guru !== currentUser.name) return;
+        if (currentUser.role === "dudika" && (j.tempat !== currentUser.tempat && s.tempat !== currentUser.tempat)) return;
+      }
+      rows.push([
+        no++, j.tanggal, j.siswaId, j.siswaName || s.name || "-", s.kelas || "-",
+        j.tempat || s.tempat || "-", j.guru || s.guru || "-",
+        j.kegiatan, j.alat || "-", j.statusDudika, j.statusGuru, j.catatan || "-"
+      ]);
+    });
+
+    triggerXLSXDownload(`Rekap_Jurnal_PKL_SMKN1_Parittiga_${tglCetak}.xlsx`, "Rekap Jurnal", rows);
+  }
+
+  // =========================================================================
+  // SIMPAN DATA PIMPINAN DUDIKA
+  // =========================================================================
+  async function submitDataPimpinanDudika(e) {
+    e.preventDefault();
+    if (!currentUser || currentUser.role !== "dudika") return;
+
+    const pimpinan = document.getElementById("dudikaInputPimpinan").value.trim();
+    const pembimbingName = document.getElementById("dudikaInputPembimbing").value.trim();
+    const jabatan = document.getElementById("dudikaInputJabatan").value.trim();
+
+    currentUser.pimpinan = pimpinan;
+    currentUser.name = pembimbingName;
+    currentUser.jabatan = jabatan;
+
+    await dbPut(`users/dudika_${currentUser.id}`, currentUser);
+
+    const allUsers = await dbGet("users");
+    for (const [key, u] of Object.entries(allUsers)) {
+      if (!u) continue;
+      if (u.role === "dudika" && u.tempat === currentUser.tempat && key !== `dudika_${currentUser.id}`) {
+        u.pimpinan = pimpinan;
+        await dbPut(`users/${key}`, u);
+      } else if (u.role === "siswa" && u.tempat === currentUser.tempat) {
+        u.pimpinanDudika = pimpinan;
+        await dbPut(`users/${key}`, u);
+      }
+    }
+
+    showPopupAlert("Data Pimpinan Tersimpan", `Nama Pimpinan DUDIKA "${pimpinan}" berhasil disimpan ke database.`, "success");
+    await syncAll();
+  }
+
+  async function guruEditPimpinanDudika(tempatName, currentPimpinan = "") {
+    if (!tempatName) {
+      showPopupAlert("Tempat PKL Kosong", "Siswa ini belum memiliki data tempat PKL.", "error");
+      return;
+    }
+
+    const newPimpinan = await showPopupPrompt(currentPimpinan, {
+      title: `Input Nama Pimpinan DUDIKA`,
+      desc: `Masukkan Nama Lengkap Pimpinan / Direktur untuk instansi "${tempatName}":`,
+      placeholder: "Contoh: Bpk. Ahmad Fauzi, S.T.",
+      okLabel: "Simpan Nama Pimpinan"
+    });
+
+    if (newPimpinan === null) return;
+    const trimmed = newPimpinan.trim();
+
+    const allUsers = await dbGet("users");
+    let updatedAny = false;
+    for (const [key, u] of Object.entries(allUsers)) {
+      if (!u) continue;
+      if (u.role === "dudika" && u.tempat === tempatName) {
+        u.pimpinan = trimmed;
+        await dbPut(`users/${key}`, u);
+        updatedAny = true;
+      } else if (u.role === "siswa" && u.tempat === tempatName) {
+        u.pimpinanDudika = trimmed;
+        await dbPut(`users/${key}`, u);
+        updatedAny = true;
+      }
+    }
+
+    if (updatedAny) {
+      showPopupAlert("Berhasil Disimpan", `Nama Pimpinan DUDIKA untuk "${tempatName}" diperbarui menjadi: ${trimmed || "-"}`, "success");
+      await syncAll();
+    }
+  }
+
+  // =========================================================================
+  // UPLOAD & DOWNLOAD FILE PDF LAPORAN PKL
+  // =========================================================================
+  function handleUploadReportPDF(e) {
+    e.preventDefault();
+    const fileInput = document.getElementById("reportPdfFile");
+    const title = document.getElementById("reportTitleInput").value.trim();
+    const file = fileInput.files[0];
+    if (!file) return;
+
+    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+      showPopupAlert("Format File Salah", "Harap pilih file laporan dengan format PDF (.pdf).", "error");
+      return;
+    }
+
+    const maxBytes = 3 * 1024 * 1024;
+    if (file.size > maxBytes) {
+      showPopupAlert("Ukuran File Terlalu Besar", "Ukuran file PDF maksimal 3 MB. Silakan kompres PDF Anda terlebih dahulu.", "error");
+      return;
+    }
+
+    const btn = document.getElementById("btnUploadPdf");
+    btn.disabled = true;
+    btn.textContent = "Sedang mengunggah PDF...";
+
+    const reader = new FileReader();
+    reader.onload = async function (evt) {
+      const base64Data = evt.target.result;
+      const meta = {
+        siswaId: currentUser.id,
+        siswaName: currentUser.name,
+        kelas: currentUser.kelas || "-",
+        tempat: currentUser.tempat || "-",
+        guru: currentUser.guru || "-",
+        title: title,
+        fileName: file.name,
+        fileSizeKB: Math.round(file.size / 1024),
+        uploadedAt: new Date().toLocaleString("id-ID")
+      };
+
+      await dbPut(`reportsMeta/${currentUser.id}`, meta);
+      await dbPut(`reportsData/${currentUser.id}`, { ...meta, fileData: base64Data });
+
+      btn.disabled = false;
+      btn.textContent = "⬆ Unggah Laporan PDF";
+      fileInput.value = "";
+      showPopupAlert("Unggah Berhasil", "Laporan PDF berhasil diunggah dan kini dapat diperiksa oleh Guru Pembimbing & DUDIKA.", "success");
+      await syncAll();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function downloadStudentPDF(siswaId) {
+    const report = await dbGet(`reportsData/${siswaId}`);
+    if (!report || !report.fileData) {
+      showPopupAlert("File Tidak Ditemukan", "File PDF laporan belum tersedia atau gagal dimuat.", "error");
+      return;
+    }
+    const link = document.createElement("a");
+    link.href = report.fileData;
+    link.download = report.fileName || `Laporan_PKL_${siswaId}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  // =========================================================================
+  // MODAL EDIT PROFIL & PIN SENDIRI (TERMASUK BATAS 3X UBAH GURU UNTUK SISWA)
+  // =========================================================================
+  function openProfileModal() {
+    if (!currentUser) return;
+    refreshDynamicDropdowns();
+
+    document.getElementById("profId").value = currentUser.id;
+    document.getElementById("profName").value = currentUser.name || "";
+    document.getElementById("profPhone").value = currentUser.phone || "";
+    document.getElementById("profPin").value = currentUser.pin || "";
+
+    document.getElementById("profSiswaFields").classList.toggle("hidden", currentUser.role !== "siswa");
+    document.getElementById("profDudikaFields").classList.toggle("hidden", currentUser.role !== "dudika");
+
+    if (currentUser.role === "siswa") {
+      document.getElementById("profNis").value = currentUser.nis || "";
+      const kelasEl = document.getElementById("profKelas");
+      if (currentUser.kelas && !DAFTAR_KELAS_PKL.includes(currentUser.kelas)) {
+        kelasEl.innerHTML += `<option value="${currentUser.kelas}">${currentUser.kelas}</option>`;
+      }
+      kelasEl.value = currentUser.kelas || DAFTAR_KELAS_PKL[0];
+
+      const usedChanges = Number(currentUser.guruChangeCount || 0);
+      const remaining = Math.max(0, MAX_GURU_CHANGES - usedChanges);
+      const guruSelect = document.getElementById("profGuruSelect");
+      const badgeEl = document.getElementById("profGuruChangeBadge");
+      const hintEl = document.getElementById("profGuruChangeHint");
+
+      if (currentUser.guru && ![...guruSelect.options].some(o => o.value === currentUser.guru)) {
+        guruSelect.innerHTML = `<option value="${currentUser.guru}">${currentUser.guru}</option>` + guruSelect.innerHTML;
+      }
+      guruSelect.value = currentUser.guru || "";
+
+      if (remaining > 0) {
+        guruSelect.disabled = false;
+        badgeEl.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800";
+        badgeEl.textContent = `Sisa Kuota Ubah: ${remaining}/${MAX_GURU_CHANGES}x`;
+        hintEl.textContent = `Anda dapat mengubah Guru Pembimbing maksimal ${MAX_GURU_CHANGES} kali jika terjadi kesalahan pilih saat mendaftar.`;
+      } else {
+        guruSelect.disabled = true;
+        badgeEl.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700";
+        badgeEl.textContent = `Kuota Habis (0/${MAX_GURU_CHANGES}x)`;
+        hintEl.textContent = "Batas 3x perubahan Guru Pembimbing telah digunakan. Hubungi Admin Pokja PKL jika masih perlu perubahan.";
+      }
+    }
+
+    if (currentUser.role === "dudika") {
+      document.getElementById("profPimpinan").value = currentUser.pimpinan || "";
+      document.getElementById("profJabatan").value = currentUser.jabatan || "";
+    }
+
+    document.getElementById("profileModal").classList.remove("hidden");
+  }
+
+  function closeProfileModal() {
+    document.getElementById("profileModal").classList.add("hidden");
+  }
+
+  async function handleUpdateOwnProfile(e) {
+    e.preventDefault();
+    const oldName = currentUser.name;
+    const newName = document.getElementById("profName").value.trim();
+    const newPin = document.getElementById("profPin").value.trim();
+    const newPhone = document.getElementById("profPhone").value.trim();
+
+    let guruChangedMsg = "";
+
+    if (currentUser.role === "siswa") {
+      const selectedGuru = document.getElementById("profGuruSelect").value;
+      const oldGuru = currentUser.guru || "";
+      const usedChanges = Number(currentUser.guruChangeCount || 0);
+
+      if (selectedGuru && selectedGuru !== oldGuru) {
+        if (usedChanges >= MAX_GURU_CHANGES) {
+          showPopupAlert("Kuota Perubahan Habis", "Anda sudah menggunakan seluruh kuota 3x perubahan Guru Pembimbing.", "error");
+          return;
+        }
+        const nextCount = usedChanges + 1;
+        const sisa = MAX_GURU_CHANGES - nextCount;
+        currentUser.guru = selectedGuru;
+        currentUser.guruChangeCount = nextCount;
+        guruChangedMsg = `\nGuru Pembimbing diperbarui menjadi "${selectedGuru}" (Sisa kesempatan ubah: ${sisa}x).`;
+      }
+
+      currentUser.nis = document.getElementById("profNis").value.trim();
+      currentUser.kelas = document.getElementById("profKelas").value;
+    } else if (currentUser.role === "dudika") {
+      currentUser.pimpinan = document.getElementById("profPimpinan").value.trim();
+      currentUser.jabatan = document.getElementById("profJabatan").value.trim();
+    }
+
+    currentUser.name = newName;
+    currentUser.pin = newPin;
+    currentUser.phone = newPhone;
+
+    await dbPut(`users/${currentUser.role}_${currentUser.id}`, currentUser);
+
+    if (currentUser.role === "guru" && oldName !== newName) {
+      const allUsers = await dbGet("users");
+      for (const [key, u] of Object.entries(allUsers)) {
+        if (u && u.role === "siswa" && u.guru === oldName) {
+          u.guru = newName;
+          await dbPut(`users/${key}`, u);
+        }
+      }
+    } else if (currentUser.role === "dudika" && currentUser.tempat) {
+      const allUsers = await dbGet("users");
+      for (const [key, u] of Object.entries(allUsers)) {
+        if (u && u.role === "siswa" && u.tempat === currentUser.tempat) {
+          u.pimpinanDudika = currentUser.pimpinan;
+          await dbPut(`users/${key}`, u);
+        }
+      }
+    }
+
+    closeProfileModal();
+    showPopupAlert("Profil Diperbarui", `Data profil dan PIN Anda berhasil disimpan.${guruChangedMsg}`, "success");
+    await syncAll();
+  }
+
+  // =========================================================================
+  // ADMIN: KELOLA DATA, HAPUS SATUAN & HAPUS MASSAL PENGGUNA
+  // =========================================================================
+  function updateSelectedUsersUI() {
+    const btn = document.getElementById("btnDeleteSelected");
+    const countSpan = document.getElementById("selectedCount");
+    if (!btn || !countSpan) return;
+    if (selectedUserKeys.size > 0) {
+      btn.classList.remove("hidden");
+      countSpan.textContent = selectedUserKeys.size;
+    } else {
+      btn.classList.add("hidden");
+    }
+  }
+
+  function toggleUserCheckbox(key, checked) {
+    if (checked) selectedUserKeys.add(key);
+    else selectedUserKeys.delete(key);
+    updateSelectedUsersUI();
+  }
+
+  function toggleSelectAllUsers(checked) {
+    document.querySelectorAll(".user-row-checkbox").forEach(cb => {
+      cb.checked = checked;
+      const key = cb.getAttribute("data-key");
+      if (checked) selectedUserKeys.add(key);
+      else selectedUserKeys.delete(key);
+    });
+    updateSelectedUsersUI();
+  }
+
+  function renderAdminUsersTable() {
+    const roleFilter = document.getElementById("adminFilterRole").value;
+    const sortBy = document.getElementById("adminUsersSort")?.value || "role_name";
+    const keyword = (document.getElementById("adminUserSearch").value || "").toLowerCase();
+    const tbody = document.getElementById("adminUsersTable");
+    tbody.innerHTML = "";
+
+    const selectAllCb = document.getElementById("selectAllUsersCheckbox");
+    if (selectAllCb) selectAllCb.checked = false;
+
+    const filteredEntries = Object.entries(dbCache.users)
+      .filter(([key, u]) => {
+        if (!u || typeof u !== "object") return false;
+        if (roleFilter !== "all" && u.role !== roleFilter) return false;
+        return (u.name || "").toLowerCase().includes(keyword) ||
+          (u.id || "").toLowerCase().includes(keyword) ||
+          (u.kelas || "").toLowerCase().includes(keyword) ||
+          (u.tempat || "").toLowerCase().includes(keyword) ||
+          (u.pimpinan || "").toLowerCase().includes(keyword);
+      })
+      .sort((a, b) => {
+        const uA = a[1], uB = b[1];
+        if (sortBy === "name_asc") return (uA.name || "").localeCompare(uB.name || "");
+        if (sortBy === "name_desc") return (uB.name || "").localeCompare(uA.name || "");
+        if (sortBy === "id_asc") return (uA.id || "").localeCompare(uB.id || "");
+        if (sortBy === "tempat_asc") return (uA.tempat || "ZZZ").localeCompare(uB.tempat || "ZZZ");
+        if (sortBy === "online_desc") {
+          const onA = isUserOnline(uA.role, uA.id) ? 1 : 0;
+          const onB = isUserOnline(uB.role, uB.id) ? 1 : 0;
+          return (onB - onA) || (uA.name || "").localeCompare(uB.name || "");
+        }
+        return (uA.role || "").localeCompare(uB.role || "") || (uA.name || "").localeCompare(uB.name || "");
+      });
+
+    if (filteredEntries.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-xs text-slate-400">Tidak ada data pengguna yang sesuai filter.</td></tr>`;
+      return;
+    }
+
+    filteredEntries.forEach(([key, u]) => {
+      const isProtectedAdmin = key === "admin_admin" || (currentUser && key === `${currentUser.role}_${currentUser.id}`);
+      const isChecked = selectedUserKeys.has(key);
+      const badgeColor = u.role === "admin" ? "bg-purple-100 text-purple-800"
+        : u.role === "guru" ? "bg-emerald-100 text-emerald-800"
+        : u.role === "dudika" ? "bg-amber-100 text-amber-800"
+        : "bg-blue-100 text-blue-800";
+
+      const info = u.role === "siswa" ? `${u.kelas || "-"} • ${u.tempat || "-"} (Pembimbing: ${u.guru || "-"})`
+        : u.role === "dudika" ? `Instansi: ${u.tempat || "-"}${u.pimpinan ? " • Pimpinan: " + u.pimpinan : ""}${u.jabatan ? " • " + u.jabatan : ""}${u.phone ? " • " + u.phone : ""}`
+        : (u.phone || "Akun Pengelola");
+
+      const safeName = (u.name || "").replace(/'/g, "");
+
+      tbody.innerHTML += `<tr class="border-b hover:bg-slate-50">
+        <td class="p-2.5 text-center">
+          ${!isProtectedAdmin ? `<input type="checkbox" class="user-row-checkbox" data-key="${key}" ${isChecked ? "checked" : ""} onchange="toggleUserCheckbox('${key}', this.checked)" />` : ""}
+        </td>
+        <td class="p-2.5">${getStatusBadgeHTML(u.role, u.id)}</td>
+        <td class="p-2.5"><span class="px-2 py-0.5 rounded text-xs font-bold uppercase ${badgeColor}">${u.role}</span></td>
+        <td class="p-2.5 text-xs font-mono">${u.id}</td>
+        <td class="p-2.5 font-semibold">${u.name}</td>
+        <td class="p-2.5 text-xs text-slate-600">${info}</td>
+        <td class="p-2.5 font-mono text-xs text-rose-700 font-bold">${u.pin}</td>
+        <td class="p-2.5 text-center whitespace-nowrap space-x-1">
+          <button onclick="openAdminEditModal('${key}')" class="bg-blue-800 hover:bg-blue-900 text-white text-xs px-2.5 py-1 rounded-lg">Edit / PIN</button>
+          ${!isProtectedAdmin ? `<button onclick="adminDeleteUser('${key}', '${safeName}')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs px-2 py-1 rounded-lg">Hapus</button>` : ""}
+        </td>
+      </tr>`;
+    });
+    updateSelectedUsersUI();
+  }
+
+  function openAdminEditModal(userKey) {
+    const u = dbCache.users[userKey];
+    if (!u) return;
+
+    document.getElementById("admEditKey").value = userKey;
+    document.getElementById("admEditRole").value = u.role;
+    document.getElementById("admEditId").value = u.id;
+    document.getElementById("admEditName").value = u.name || "";
+    document.getElementById("admEditPhone").value = u.phone || "";
+    document.getElementById("admEditPin").value = u.pin || "";
+
+    document.getElementById("admEditSiswaExtra").classList.toggle("hidden", u.role !== "siswa");
+    document.getElementById("admEditDudikaExtra").classList.toggle("hidden", u.role !== "dudika");
+
+    if (u.role === "siswa") {
+      document.getElementById("admEditNis").value = u.nis || "";
+      const admKelasEl = document.getElementById("admEditKelas");
+      if (u.kelas && !DAFTAR_KELAS_PKL.includes(u.kelas)) {
+        admKelasEl.innerHTML += `<option value="${u.kelas}">${u.kelas}</option>`;
+      }
+      admKelasEl.value = u.kelas || DAFTAR_KELAS_PKL[0];
+      document.getElementById("admEditTempat").value = u.tempat || "";
+      document.getElementById("admEditLokasi").value = u.lokasi || "";
+      document.getElementById("admEditGuru").value = u.guru || "";
+      const used = Number(u.guruChangeCount || 0);
+      document.getElementById("admEditGuruCountText").textContent = `Kuota ubah guru terpakai: ${used}/${MAX_GURU_CHANGES}x`;
+      document.getElementById("admResetGuruQuota").checked = false;
+    } else if (u.role === "dudika") {
+      document.getElementById("admEditInstansi").value = u.tempat || "";
+      document.getElementById("admEditPimpinan").value = u.pimpinan || "";
+      document.getElementById("admEditJabatan").value = u.jabatan || "";
+    }
+
+    document.getElementById("adminEditUserModal").classList.remove("hidden");
+  }
+
+  function closeAdminEditModal() {
+    document.getElementById("adminEditUserModal").classList.add("hidden");
+  }
+
+  async function handleAdminSaveUser(e) {
+    e.preventDefault();
+    const key = document.getElementById("admEditKey").value;
+    const u = dbCache.users[key];
+    if (!u) return;
+
+    const oldName = u.name;
+    u.name = document.getElementById("admEditName").value.trim();
+    u.phone = document.getElementById("admEditPhone").value.trim();
+    u.pin = document.getElementById("admEditPin").value.trim();
+
+    if (u.role === "siswa") {
+      u.nis = document.getElementById("admEditNis").value.trim();
+      u.kelas = document.getElementById("admEditKelas").value;
+      u.tempat = document.getElementById("admEditTempat").value.trim();
+      u.lokasi = document.getElementById("admEditLokasi").value.trim();
+      u.guru = document.getElementById("admEditGuru").value;
+      if (document.getElementById("admResetGuruQuota").checked) {
+        u.guruChangeCount = 0;
+      }
+    } else if (u.role === "dudika") {
+      u.tempat = document.getElementById("admEditInstansi").value.trim();
+      u.pimpinan = document.getElementById("admEditPimpinan").value.trim();
+      u.jabatan = document.getElementById("admEditJabatan").value.trim();
+    }
+
+    await dbPut(`users/${key}`, u);
+
+    if (u.role === "guru" && oldName !== u.name) {
+      for (const [k, item] of Object.entries(dbCache.users)) {
+        if (item && item.role === "siswa" && item.guru === oldName) {
+          item.guru = u.name;
+          await dbPut(`users/${k}`, item);
+        }
+      }
+    } else if (u.role === "dudika" && u.tempat) {
+      for (const [k, item] of Object.entries(dbCache.users)) {
+        if (item && item.role === "siswa" && item.tempat === u.tempat) {
+          item.pimpinanDudika = u.pimpinan;
+          await dbPut(`users/${k}`, item);
+        }
+      }
+    }
+
+    closeAdminEditModal();
+    showPopupAlert("Berhasil Disimpan", `Data akun ${u.name} berhasil diperbarui.`, "success");
+    await syncAll();
+    renderAdminUsersTable();
+  }
+
+  async function cleanupStudentRelatedData(siswaId) {
+    await dbDelete(`grades/${siswaId}`);
+    await dbDelete(`reportsMeta/${siswaId}`);
+    await dbDelete(`reportsData/${siswaId}`);
+    await dbDelete(`presence/siswa_${siswaId}`);
+
+    for (const [jKey, jVal] of Object.entries(dbCache.journals)) {
+      if (jVal && jVal.siswaId === siswaId) await dbDelete(`journals/${jKey}`);
+    }
+    for (const [aKey, aVal] of Object.entries(dbCache.attendance)) {
+      if (aVal && aVal.siswaId === siswaId) await dbDelete(`attendance/${aKey}`);
+    }
+  }
+
+  async function adminDeleteUser(key, name) {
+    const agreed = await showPopupConfirm(
+      "Hapus Akun Pengguna?",
+      `Apakah Anda yakin ingin menghapus data "${name}"?\nJika akun ini adalah siswa, seluruh nilai, absensi, jurnal, dan laporan PDF miliknya juga akan terhapus.`,
+      "Ya, Hapus Data"
+    );
+    if (!agreed) return;
+
+    const u = dbCache.users[key];
+    await dbDelete(`users/${key}`);
+    await dbDelete(`presence/${key}`);
+    if (u && u.role === "siswa") {
+      await cleanupStudentRelatedData(u.id);
+    }
+    selectedUserKeys.delete(key);
+    showPopupAlert("Data Terhapus", `Akun "${name}" berhasil dihapus dari database.`, "success");
+    await syncAll();
+    renderAdminUsersTable();
+  }
+
+  async function deleteSelectedUsers() {
+    if (selectedUserKeys.size === 0) return;
+    const agreed = await showPopupConfirm(
+      `Hapus ${selectedUserKeys.size} Data Terpilih?`,
+      `Anda akan menghapus ${selectedUserKeys.size} akun yang dicentang beserta seluruh data terkaitnya. Lanjutkan penghapusan?`,
+      `Ya, Hapus (${selectedUserKeys.size})`
+    );
+    if (!agreed) return;
+
+    const selfKey = currentUser ? `${currentUser.role}_${currentUser.id}` : "";
+    for (const key of selectedUserKeys) {
+      if (key === "admin_admin" || key === selfKey) continue;
+      const u = dbCache.users[key];
+      await dbDelete(`users/${key}`);
+      await dbDelete(`presence/${key}`);
+      if (u && u.role === "siswa") {
+        await cleanupStudentRelatedData(u.id);
+      }
+    }
+    selectedUserKeys.clear();
+    showPopupAlert("Penghapusan Selesai", "Seluruh data pengguna yang dipilih telah berhasil dihapus.", "success");
+    await syncAll();
+    renderAdminUsersTable();
+  }
+
+  async function bulkDeleteByCategory(category) {
+    const titleMap = {
+      siswa: "Hapus Semua Data Siswa?",
+      guru: "Hapus Semua Data Guru?",
+      dudika: "Hapus Semua Data DUDIKA?",
+      all: "Hapus Seluruh Database PKL?"
+    };
+    const labelMap = {
+      siswa: "SEMUA DATA SISWA (termasuk nilai, jurnal, absensi, & file PDF siswa)",
+      guru: "SEMUA DATA GURU PEMBIMBING",
+      dudika: "SEMUA DATA PEMBIMBING DUDIKA / INSTANSI",
+      all: "SELURUH DATABASE (Semua Siswa, Guru, DUDIKA, Jurnal, Absensi, Nilai & Laporan PDF — kecuali Akun Admin utama)"
+    };
+
+    const agreed = await showPopupConfirm(
+      titleMap[category],
+      `PERINGATAN: Anda akan menghapus ${labelMap[category]}.\nTindakan ini permanen dan tidak dapat dikembalikan.\n\nApakah Anda yakin?`,
+      "Ya, Hapus Semua"
+    );
+    if (!agreed) return;
+
+    const selfKey = currentUser ? `${currentUser.role}_${currentUser.id}` : "admin_admin";
+
+    if (category === "all") {
+      const adminMain = dbCache.users["admin_admin"] || currentUser;
+      const keepUsers = { admin_admin: adminMain };
+      if (selfKey && selfKey !== "admin_admin" && currentUser) {
+        keepUsers[selfKey] = currentUser;
+      }
+      await dbPut("users", keepUsers);
+      await dbDelete("journals");
+      await dbDelete("attendance");
+      await dbDelete("grades");
+      await dbDelete("reportsMeta");
+      await dbDelete("reportsData");
+      await dbDelete("presence");
+    } else {
+      const remainingUsers = {};
+      for (const [key, u] of Object.entries(dbCache.users)) {
+        if (!u) continue;
+        if (u.role === category && key !== "admin_admin" && key !== selfKey) {
+          await dbDelete(`presence/${key}`);
+        } else {
+          remainingUsers[key] = u;
+        }
+      }
+      await dbPut("users", remainingUsers);
+
+      if (category === "siswa") {
+        await dbDelete("journals");
+        await dbDelete("attendance");
+        await dbDelete("grades");
+        await dbDelete("reportsMeta");
+        await dbDelete("reportsData");
+      }
+    }
+
+    selectedUserKeys.clear();
+    showPopupAlert("Penghapusan Massal Berhasil", `Berhasil menghapus ${labelMap[category]}.`, "success");
+    await syncAll();
+    renderAdminUsersTable();
+  }
+
+  function switchAuthTab(tab) {
+    document.getElementById("loginForm").classList.toggle("hidden", tab !== "login");
+    document.getElementById("registerForm").classList.toggle("hidden", tab !== "register");
+    document.getElementById("tabLoginBtn").className = tab === "login"
+      ? "py-2 rounded-xl font-bold text-sm transition tab-pill-active"
+      : "py-2 rounded-xl font-semibold text-sm transition text-slate-600 hover:text-slate-900";
+    document.getElementById("tabRegBtn").className = tab === "register"
+      ? "py-2 rounded-xl font-bold text-sm transition tab-pill-active"
+      : "py-2 rounded-xl font-semibold text-sm transition text-slate-600 hover:text-slate-900";
+
+    if (tab === "register") preloadUsersForRegistration();
+  }
+
+  function toggleRegFields() {
+    const role = document.getElementById("regRole").value;
+    document.getElementById("siswaExtraFields").classList.toggle("hidden", role !== "siswa");
+    document.getElementById("dudikaExtraFields").classList.toggle("hidden", role !== "dudika");
+  }
+
+  async function handleRegister(e) {
+    e.preventDefault();
+    const role = document.getElementById("regRole").value;
+
+    if (role === "admin") {
+      showPopupAlert("Akses Ditolak", "Pendaftaran mandiri untuk peran Admin tidak diizinkan.", "error");
+      return;
+    }
+
+    const id = document.getElementById("regId").value.trim().replace(/[.#$\[\]\/]/g, "_");
+    const tempatVal = role === "siswa"
+      ? document.getElementById("regTempatSelect").value
+      : (role === "dudika" ? document.getElementById("regInstansiInput").value.trim() : "");
+    const guruVal = role === "siswa" ? document.getElementById("regGuruSelect").value : "";
+    const pimpinanVal = role === "dudika" ? document.getElementById("regPimpinanInput").value.trim() : "";
+
+    if (role === "siswa" && (!tempatVal || !guruVal)) {
+      showPopupAlert("Data Master Belum Tersedia", "Admin belum mengunggah data Guru Pembimbing atau Tempat PKL (DUDIKA). Silakan hubungi Admin terlebih dahulu.", "error");
+      return;
+    }
+
+    if (role === "dudika" && !tempatVal) {
+      showPopupAlert("Nama Instansi Kosong", "Harap isi nama instansi atau tempat PKL Anda.", "error");
+      return;
+    }
+
+    const userObj = {
+      id,
+      role,
+      name: document.getElementById("regName").value.trim(),
+      pin: document.getElementById("regPin").value.trim(),
+      kelas: role === "siswa" ? document.getElementById("regKelas").value : "",
+      tempat: tempatVal,
+      pimpinan: pimpinanVal,
+      guru: guruVal,
+      guruChangeCount: 0
+    };
+    await dbPut(`users/${role}_${id}`, userObj);
+    await preloadUsersForRegistration();
+    showPopupAlert("Akun Berhasil Dibuat", "Pendaftaran berhasil! Silakan masuk menggunakan ID/NISN dan PIN Anda.", "success");
+    switchAuthTab("login");
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    const btn = document.getElementById("btnLoginSubmit");
+    btn.disabled = true;
+    btn.textContent = "Memeriksa Akun...";
+
+    try {
+      const users = await dbGet("users");
+      const role = document.getElementById("loginRole").value;
+      const id = document.getElementById("loginId").value.trim();
+      const pin = document.getElementById("loginPin").value.trim();
+      let user = users[`${role}_${id}`];
+
+      if (!user && role === "admin" && id === "admin" && pin === "1234") {
+        user = {
+          id: "admin",
+          role: "admin",
+          name: "Pokja PKL SMKN 1 Parittiga",
+          pin: "1234"
+        };
+        await dbPut("users/admin_admin", user);
+      }
+
+      if (!user) {
+        showPopupAlert(
+          "Username / ID Tidak Ditemukan",
+          `ID / NISN "${id}" untuk peran ${role.toUpperCase()} tidak terdaftar di database.\n\nPastikan pilihan Peran Pengguna sudah benar, atau minta Admin mengunggah data terlebih dahulu.`,
+          "error"
+        );
+        return;
+      }
+
+      if (String(user.pin) !== String(pin)) {
+        showPopupAlert(
+          "Password / PIN Salah",
+          "PIN atau kata sandi yang Anda masukkan tidak sesuai.\nSilakan periksa kembali PIN Anda (PIN standar awal: 1234).",
+          "error"
+        );
+        return;
+      }
+
+      currentUser = user;
+      await syncAll();
+      document.getElementById("authSection").classList.add("hidden");
+      document.getElementById("userNav").classList.remove("hidden");
+      document.getElementById("userNav").classList.add("flex");
+      document.getElementById("navUserName").textContent = `${user.name} (${role.toUpperCase()})`;
+      renderDashboard();
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Masuk ke Dashboard →";
+    }
+  }
+
+  async function logout() {
+    await updateMyPresence(false);
+    currentUser = null;
+    ["dashboardSiswa", "dashboardGuru", "dashboardDudika", "dashboardAdmin", "userNav"].forEach(id => document.getElementById(id).classList.add("hidden"));
+    document.getElementById("authSection").classList.remove("hidden");
+  }
+
+  function renderDashboard() {
+    ["dashboardSiswa", "dashboardGuru", "dashboardDudika", "dashboardAdmin"].forEach(id => document.getElementById(id).classList.add("hidden"));
+    if (currentUser.role === "siswa") renderSiswa();
+    if (currentUser.role === "guru") renderGuru();
+    if (currentUser.role === "dudika") renderDudika();
+    if (currentUser.role === "admin") renderAdmin();
+  }
+
+  // =========================================================================
+  // RENDER ADMIN & TAB REKAP ABSEN / JURNAL ADMIN
+  // =========================================================================
+  function renderAdmin() {
+    document.getElementById("dashboardAdmin").classList.remove("hidden");
+    document.getElementById("adminWelcome").textContent = currentUser.name;
+
+    const users = Object.values(dbCache.users).filter(u => u && typeof u === "object");
+    const siswaList = users.filter(u => u.role === "siswa");
+    const guruList = users.filter(u => u.role === "guru");
+    const dudikaList = users.filter(u => u.role === "dudika");
+    const journals = Object.values(dbCache.journals);
+    const reports = Object.values(dbCache.reportsMeta);
+
+    document.getElementById("statTotalSiswa").textContent = siswaList.length;
+    document.getElementById("statOnlineSiswa").textContent = `${siswaList.filter(s => isUserOnline("siswa", s.id)).length} Online sekarang`;
+
+    document.getElementById("statTotalGuru").textContent = guruList.length;
+    document.getElementById("statOnlineGuru").textContent = `${guruList.filter(g => isUserOnline("guru", g.id)).length} Online sekarang`;
+
+    document.getElementById("statTotalDudika").textContent = dudikaList.length;
+    document.getElementById("statOnlineDudika").textContent = `${dudikaList.filter(d => isUserOnline("dudika", d.id)).length} Online sekarang`;
+
+    document.getElementById("statTotalReports").textContent = reports.length;
+    document.getElementById("statTotalJurnal").textContent = `${journals.length} Logbook harian`;
+
+    renderAdminTable();
+    renderAdminAbsenTab();
+    renderAdminJurnalTab();
+    if (!document.getElementById("adminTabUsers").classList.contains("hidden")) {
+      renderAdminUsersTable();
+    }
+  }
+
+  function renderAdminTable() {
+    const keyword = (document.getElementById("adminSearchInput")?.value || "").toLowerCase();
+    const kelasFilter = document.getElementById("adminRekapKelasFilter")?.value || "all";
+    const sortBy = document.getElementById("adminRekapSort")?.value || "name_asc";
+    const siswaList = Object.values(dbCache.users).filter(u => u && u.role === "siswa");
+    const attendances = Object.values(dbCache.attendance);
+    const tbody = document.getElementById("adminRekapTable");
+    tbody.innerHTML = "";
+
+    const enriched = siswaList
+      .filter(s => {
+        if (kelasFilter !== "all" && (s.kelas || "") !== kelasFilter) return false;
+        return (s.name || "").toLowerCase().includes(keyword) ||
+          (s.kelas || "").toLowerCase().includes(keyword) ||
+          (s.tempat || "").toLowerCase().includes(keyword) ||
+          (s.guru || "").toLowerCase().includes(keyword) ||
+          (s.id || "").toLowerCase().includes(keyword);
+      })
+      .map(s => {
+        const g = dbCache.grades[s.id] || {};
+        const hadirCount = attendances.filter(a => a && a.siswaId === s.id && a.tipe === "Masuk").length;
+        const nAkhirNum = (g.dudika != null && g.guru != null) ? Number(((g.dudika * 0.6) + (g.guru * 0.4)).toFixed(1)) : -1;
+        const onlineFlag = isUserOnline("siswa", s.id) ? 1 : 0;
+        return { s, g, hadirCount, nAkhirNum, onlineFlag };
+      })
+      .sort((a, b) => {
+        if (sortBy === "name_asc") return (a.s.name || "").localeCompare(b.s.name || "");
+        if (sortBy === "name_desc") return (b.s.name || "").localeCompare(a.s.name || "");
+        if (sortBy === "kelas_asc") return (a.s.kelas || "").localeCompare(b.s.kelas || "") || (a.s.name || "").localeCompare(b.s.name || "");
+        if (sortBy === "tempat_asc") return (a.s.tempat || "").localeCompare(b.s.tempat || "") || (a.s.name || "").localeCompare(b.s.name || "");
+        if (sortBy === "guru_asc") return (a.s.guru || "").localeCompare(b.s.guru || "") || (a.s.name || "").localeCompare(b.s.name || "");
+        if (sortBy === "hadir_desc") return b.hadirCount - a.hadirCount;
+        if (sortBy === "nilai_desc") return b.nAkhirNum - a.nAkhirNum;
+        if (sortBy === "nilai_asc") {
+          const valA = a.nAkhirNum < 0 ? 9999 : a.nAkhirNum;
+          const valB = b.nAkhirNum < 0 ? 9999 : b.nAkhirNum;
+          return valA - valB;
+        }
+        if (sortBy === "online_desc") return (b.onlineFlag - a.onlineFlag) || (a.s.name || "").localeCompare(b.s.name || "");
+        return 0;
+      });
+
+    if (enriched.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="10" class="p-4 text-center text-xs text-slate-400">Belum ada data siswa sesuai filter.</td></tr>`;
+      return;
+    }
+
+    enriched.forEach(({ s, g, hadirCount, nAkhirNum }) => {
+      const rep = dbCache.reportsMeta[s.id];
+      const nAkhirDisplay = nAkhirNum >= 0 ? nAkhirNum.toFixed(1) : "-";
+      const safeName = (s.name || "").replace(/'/g, "");
+      const pimpinanNama = getPimpinanByTempat(s.tempat);
+
+      tbody.innerHTML += `<tr class="border-b hover:bg-slate-50">
+        <td class="p-3">${getStatusBadgeHTML("siswa", s.id)}</td>
+        <td class="p-3"><strong>${s.name}</strong><br><span class="text-xs text-slate-500">${s.kelas || "-"} • NISN: ${s.id}</span></td>
+        <td class="p-3">
+          <strong>${s.tempat || "-"}</strong>
+          ${pimpinanNama ? `<br><span class="text-xs text-amber-800 font-medium">Pimpinan: ${pimpinanNama}</span>` : ""}
+          ${s.lokasi ? `<br><span class="text-xs text-slate-500">${s.lokasi}</span>` : ""}
+        </td>
+        <td class="p-3 text-xs">${s.guru || "-"}</td>
+        <td class="p-3 text-center font-semibold">${hadirCount}</td>
+        <td class="p-3 text-center">
+          ${rep ? `<button onclick="downloadStudentPDF('${s.id}')" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-xs font-semibold px-2.5 py-1 rounded-lg">📄 Unduh PDF</button>` : '<span class="text-xs text-slate-400">Belum ada</span>'}
+        </td>
+        <td class="p-3 text-center">${g.dudika ?? "-"}</td>
+        <td class="p-3 text-center">${g.guru ?? "-"}</td>
+        <td class="p-3 text-center font-bold text-blue-900">${nAkhirDisplay}</td>
+        <td class="p-3 text-center">
+          <button onclick="adminDeleteUser('siswa_${s.id}', '${safeName}')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs px-2.5 py-1 rounded-lg">Hapus</button>
+        </td>
+      </tr>`;
+    });
+  }
+
+  function renderAdminAbsenTab() {
+    const tbody = document.getElementById("adminAbsenTabTable");
+    if (!tbody) return;
+    const kelasFilter = document.getElementById("adminAbsenKelasFilter")?.value || "all";
+    const keyword = (document.getElementById("adminAbsenSearch")?.value || "").toLowerCase();
+
+    const siswaMap = {};
+    Object.values(dbCache.users).filter(u => u && u.role === "siswa").forEach(s => { siswaMap[s.id] = s; });
+
+    const entries = Object.entries(dbCache.attendance)
+      .filter(([key, a]) => {
+        if (!a) return false;
+        const s = siswaMap[a.siswaId] || {};
+        if (kelasFilter !== "all" && (a.kelas || s.kelas || "") !== kelasFilter) return false;
+        const nama = (a.nama || s.name || "").toLowerCase();
+        const tempat = (a.tempat || s.tempat || "").toLowerCase();
+        return nama.includes(keyword) || tempat.includes(keyword);
+      })
+      .reverse();
+
+    tbody.innerHTML = "";
+    if (entries.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-xs text-slate-400">Belum ada catatan absensi.</td></tr>`;
+      return;
+    }
+
+    entries.forEach(([attKey, a]) => {
+      const s = siswaMap[a.siswaId] || {};
+      tbody.innerHTML += `<tr class="border-b hover:bg-slate-50">
+        <td class="p-3"><strong>${a.nama || s.name || "-"}</strong><br><span class="text-xs text-slate-500">${a.kelas || s.kelas || "-"}</span></td>
+        <td class="p-3 text-xs"><strong>${a.tempat || s.tempat || "-"}</strong><br><span class="text-slate-500">${a.guru || s.guru || "-"}</span></td>
+        <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${a.tipe === 'Masuk' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${a.tipe}</span></td>
+        <td class="p-3 text-xs text-slate-700 font-medium">${a.waktu}</td>
+        <td class="p-3">${renderLocationCellHTML(a)}</td>
+        <td class="p-3 text-center">${renderPhotoCellHTML(attKey, a)}</td>
+      </tr>`;
+    });
+  }
+
+  function renderAdminJurnalTab() {
+    const tbody = document.getElementById("adminJurnalTabTable");
+    if (!tbody) return;
+    const kelasFilter = document.getElementById("adminJurnalKelasFilter")?.value || "all";
+    const keyword = (document.getElementById("adminJurnalSearch")?.value || "").toLowerCase();
+
+    const siswaMap = {};
+    Object.values(dbCache.users).filter(u => u && u.role === "siswa").forEach(s => { siswaMap[s.id] = s; });
+
+    const list = Object.values(dbCache.journals)
+      .filter(j => {
+        if (!j) return false;
+        const s = siswaMap[j.siswaId] || {};
+        if (kelasFilter !== "all" && (s.kelas || "") !== kelasFilter) return false;
+        const nama = (j.siswaName || s.name || "").toLowerCase();
+        const keg = (j.kegiatan || "").toLowerCase();
+        const tempat = (j.tempat || s.tempat || "").toLowerCase();
+        return nama.includes(keyword) || keg.includes(keyword) || tempat.includes(keyword);
+      })
+      .sort((a, b) => (b.tanggal || "").localeCompare(a.tanggal || ""));
+
+    tbody.innerHTML = "";
+    if (list.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-xs text-slate-400">Belum ada jurnal kegiatan tercatat.</td></tr>`;
+      return;
+    }
+
+    list.forEach(j => {
+      const s = siswaMap[j.siswaId] || {};
+      tbody.innerHTML += `<tr class="border-b hover:bg-slate-50">
+        <td class="p-3 whitespace-nowrap text-xs font-medium">${j.tanggal}</td>
+        <td class="p-3"><strong>${j.siswaName}</strong><br><span class="text-xs text-slate-500">${s.kelas || "-"}</span></td>
+        <td class="p-3 text-xs">${j.tempat || "-"}</td>
+        <td class="p-3">${j.kegiatan}<br><span class="text-xs text-slate-500">${j.alat || ""}</span></td>
+        <td class="p-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${j.statusDudika === 'Disetujui' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${j.statusDudika}</span></td>
+        <td class="p-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${j.statusGuru === 'Disetujui' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${j.statusGuru}</span></td>
+      </tr>`;
+    });
+  }
+
+  // =========================================================================
+  // RENDER SISWA
+  // =========================================================================
+  function renderSiswa() {
+    document.getElementById("dashboardSiswa").classList.remove("hidden");
+    document.getElementById("siswaWelcome").textContent = currentUser.name;
+    document.getElementById("siswaInfo").textContent = `NIS: ${currentUser.nis || "-"} | NISN: ${currentUser.id} | Kelas: ${currentUser.kelas || "-"} | Tempat PKL: ${currentUser.tempat || "-"} (${currentUser.lokasi || "-"})`;
+
+    const allUsers = Object.values(dbCache.users).filter(Boolean);
+    const myGuruObj = allUsers.find(u => u.role === "guru" && u.name === currentUser.guru);
+    const myDudikaObj = allUsers.find(u => u.role === "dudika" && u.tempat === currentUser.tempat);
+
+    const guruStatusHtml = myGuruObj ? getStatusBadgeHTML("guru", myGuruObj.id) : "";
+    const dudikaStatusHtml = myDudikaObj ? getStatusBadgeHTML("dudika", myDudikaObj.id) : "";
+    const pimpinanNama = getPimpinanByTempat(currentUser.tempat);
+
+    document.getElementById("siswaPembimbingStatus").innerHTML = `
+      <span class="inline-flex items-center gap-1.5 bg-slate-100 border border-slate-200 px-3 py-1 rounded-xl">
+        <strong>Guru Pembimbing:</strong> ${currentUser.guru || "-"} ${guruStatusHtml}
+      </span>
+      <span class="inline-flex items-center gap-1.5 bg-slate-100 border border-slate-200 px-3 py-1 rounded-xl">
+        <strong>Pembimbing DUDIKA:</strong> ${currentUser.tempat || "-"} ${dudikaStatusHtml}
+      </span>
+      ${pimpinanNama ? `<span class="inline-flex items-center gap-1.5 bg-amber-50 border border-amber-200 text-amber-900 px-3 py-1 rounded-xl"><strong>Pimpinan DUDIKA:</strong> ${pimpinanNama}</span>` : ""}
+    `;
+
+    const tglInput = document.getElementById("jurnalTanggal");
+    if (!tglInput.value) tglInput.valueAsDate = new Date();
+
+    const myReport = dbCache.reportsMeta[currentUser.id];
+    const repBox = document.getElementById("siswaUploadedReportBox");
+    const repBadge = document.getElementById("siswaReportStatusBadge");
+    if (myReport) {
+      repBox.classList.remove("hidden");
+      document.getElementById("uploadedReportTitle").textContent = `✓ ${myReport.title} (${myReport.fileName})`;
+      document.getElementById("uploadedReportMeta").textContent = `Ukuran: ${myReport.fileSizeKB} KB • Diunggah pada: ${myReport.uploadedAt}`;
+      repBadge.innerHTML = `<span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Sudah Diunggah</span>`;
+    } else {
+      repBox.classList.add("hidden");
+      repBadge.innerHTML = `<span class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Belum Unggah PDF</span>`;
+    }
+
+    const g = dbCache.grades[currentUser.id] || {};
+    document.getElementById("siswaNilaiDudika").textContent = g.dudika ?? "-";
+    document.getElementById("siswaNilaiGuru").textContent = g.guru ?? "-";
+    if (g.dudika != null && g.guru != null) {
+      document.getElementById("siswaNilaiAkhir").textContent = ((g.dudika * 0.6) + (g.guru * 0.4)).toFixed(1);
+    } else {
+      document.getElementById("siswaNilaiAkhir").textContent = "Menunggu Penilaian";
+    }
+
+    const myAbsensiEntries = Object.entries(dbCache.attendance)
+      .filter(([k, a]) => a && a.siswaId === currentUser.id)
+      .reverse();
+    document.getElementById("badgeSiswaAbsenCount").textContent = myAbsensiEntries.length;
+
+    const absTbody = document.getElementById("siswaAbsensiTable");
+    absTbody.innerHTML = "";
+    if (myAbsensiEntries.length === 0) {
+      absTbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-xs text-slate-400">Belum ada riwayat absensi. Silakan klik tombol Absen Masuk / Pulang di atas.</td></tr>`;
+    } else {
+      myAbsensiEntries.forEach(([attKey, a], idx) => {
+        absTbody.innerHTML += `<tr class="border-b hover:bg-slate-50">
+          <td class="p-3 text-xs text-slate-500">${idx + 1}</td>
+          <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${a.tipe === 'Masuk' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${a.tipe}</span></td>
+          <td class="p-3 text-xs font-medium text-slate-700">${a.waktu}</td>
+          <td class="p-3">${renderLocationCellHTML(a)}</td>
+          <td class="p-3 text-center">${renderPhotoCellHTML(attKey, a)}</td>
+        </tr>`;
+      });
+    }
+
+    const myJurnal = Object.values(dbCache.journals)
+      .filter(j => j && j.siswaId === currentUser.id)
+      .sort((a, b) => (b.tanggal || "").localeCompare(a.tanggal || ""));
+    document.getElementById("badgeSiswaJurnalCount").textContent = myJurnal.length;
+
+    const tbody = document.getElementById("siswaJurnalTable");
+    tbody.innerHTML = "";
+    if (myJurnal.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-xs text-slate-400">Belum ada jurnal harian yang diisi.</td></tr>`;
+    } else {
+      myJurnal.forEach(j => {
+        tbody.innerHTML += `<tr class="border-b hover:bg-slate-50">
+          <td class="p-3 whitespace-nowrap text-xs font-medium">${j.tanggal}</td>
+          <td class="p-3"><strong>${j.kegiatan}</strong><br><span class="text-xs text-slate-500">${j.alat || ""}</span></td>
+          <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${j.statusDudika === 'Disetujui' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${j.statusDudika}</span></td>
+          <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${j.statusGuru === 'Disetujui' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${j.statusGuru}</span></td>
+          <td class="p-3 text-xs text-slate-600">${j.catatan || "-"}</td>
+        </tr>`;
+      });
+    }
+  }
+
+  async function submitJurnal(e) {
+    e.preventDefault();
+    const id = "j_" + Date.now();
+    const entry = {
+      id,
+      siswaId: currentUser.id,
+      siswaName: currentUser.name,
+      tempat: currentUser.tempat || "Umum",
+      guru: currentUser.guru || "",
+      tanggal: document.getElementById("jurnalTanggal").value,
+      kegiatan: document.getElementById("jurnalKegiatan").value.trim(),
+      alat: document.getElementById("jurnalAlat").value.trim(),
+      statusDudika: "Menunggu",
+      statusGuru: "Menunggu",
+      catatan: ""
+    };
+    await dbPut(`journals/${id}`, entry);
+    e.target.reset();
+    document.getElementById("jurnalTanggal").valueAsDate = new Date();
+    showPopupAlert("Jurnal Terkirim", "Logbook kegiatan harian berhasil disimpan dan menunggu validasi.", "success");
+    await syncAll();
+  }
+
+  // =========================================================================
+  // RENDER GURU PEMBIMBING
+  // =========================================================================
+  function renderGuru() {
+    document.getElementById("dashboardGuru").classList.remove("hidden");
+    document.getElementById("guruWelcome").textContent = currentUser.name;
+
+    const myStudents = Object.values(dbCache.users).filter(u => u && u.role === "siswa" && u.guru === currentUser.name);
+    const myStudentIds = new Set(myStudents.map(s => s.id));
+    const onlineCount = myStudents.filter(s => isUserOnline("siswa", s.id)).length;
+    document.getElementById("guruSubInfo").textContent = `Total Siswa Bimbingan Anda: ${myStudents.length} Siswa (${onlineCount} Siswa sedang Online)`;
+
+    const select = document.getElementById("guruSelectSiswa");
+    const filterAbsenSelect = document.getElementById("guruFilterAbsenSiswa");
+    const prevFilterVal = filterAbsenSelect.value || "all";
+    const listTable = document.getElementById("guruSiswaListTable");
+    select.innerHTML = "";
+    filterAbsenSelect.innerHTML = `<option value="all">Semua Siswa Bimbingan (${myStudents.length})</option>`;
+    listTable.innerHTML = "";
+
+    myStudents.forEach(s => {
+      const g = dbCache.grades[s.id] || {};
+      const rep = dbCache.reportsMeta[s.id];
+      const pimpinanNama = getPimpinanByTempat(s.tempat);
+      const safeTempat = (s.tempat || "").replace(/'/g, "\\'");
+      const safePimpinan = (pimpinanNama || "").replace(/'/g, "\\'");
+
+      select.innerHTML += `<option value="${s.id}">${s.name} (${s.kelas} - ${s.tempat})</option>`;
+      filterAbsenSelect.innerHTML += `<option value="${s.id}">${s.name}</option>`;
+      listTable.innerHTML += `<tr class="border-b hover:bg-slate-50">
+        <td class="p-3">${getStatusBadgeHTML("siswa", s.id)}</td>
+        <td class="p-3"><strong>${s.name}</strong><br><span class="text-xs text-slate-500">NISN: ${s.id}</span></td>
+        <td class="p-3 text-xs font-semibold">${s.kelas}</td>
+        <td class="p-3">${s.tempat} <span class="text-xs text-slate-500">(${s.lokasi || "-"})</span></td>
+        <td class="p-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs ${pimpinanNama ? 'font-semibold text-amber-900' : 'text-slate-400 italic'}">${pimpinanNama || "Belum diisi"}</span>
+            <button type="button" onclick="guruEditPimpinanDudika('${safeTempat}', '${safePimpinan}')" class="bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap">✎ Input</button>
+          </div>
+        </td>
+        <td class="p-3 text-center">
+          ${rep ? `<button onclick="downloadStudentPDF('${s.id}')" title="${rep.title}" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-xs font-semibold px-2.5 py-1 rounded-lg">📄 Unduh PDF</button>` : '<span class="text-xs text-slate-400">Belum ada</span>'}
+        </td>
+        <td class="p-3 text-center">${g.dudika ?? "-"}</td>
+        <td class="p-3 text-center font-bold text-emerald-700">${g.guru ?? "-"}</td>
+      </tr>`;
+    });
+
+    filterAbsenSelect.value = prevFilterVal;
+    renderGuruAbsensi();
+
+    const tbody = document.getElementById("guruJurnalTable");
+    tbody.innerHTML = "";
+    const myJurnals = Object.values(dbCache.journals)
+      .filter(j => j && (myStudentIds.has(j.siswaId) || j.guru === currentUser.name))
+      .sort((a, b) => (b.tanggal || "").localeCompare(a.tanggal || ""));
+
+    if (myJurnals.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-xs text-slate-400">Belum ada jurnal dari siswa bimbingan Anda.</td></tr>`;
+    } else {
+      myJurnals.forEach(j => {
+        tbody.innerHTML += `<tr class="border-b hover:bg-slate-50">
+          <td class="p-3"><strong>${j.siswaName}</strong><br><span class="text-xs text-slate-500">${j.tempat}</span></td>
+          <td class="p-3 whitespace-nowrap text-xs">${j.tanggal}</td>
+          <td class="p-3">${j.kegiatan}<br><span class="text-xs text-slate-500">${j.alat || ""}</span></td>
+          <td class="p-3 text-xs">${j.statusDudika}</td>
+          <td class="p-3 text-xs font-semibold ${j.statusGuru === 'Disetujui' ? 'text-emerald-700' : 'text-amber-700'}">${j.statusGuru}</td>
+          <td class="p-3 space-x-1 no-print whitespace-nowrap">
+            <button onclick="verifikasiJurnal('${j.id}', 'guru', 'Disetujui')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-2.5 py-1 rounded-lg">Setujui</button>
+            <button onclick="verifikasiJurnal('${j.id}', 'guru', 'Revisi')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs px-2.5 py-1 rounded-lg">Revisi</button>
+          </td>
+        </tr>`;
+      });
+    }
+  }
+
+  function renderGuruAbsensi() {
+    const myStudents = Object.values(dbCache.users).filter(u => u && u.role === "siswa" && u.guru === currentUser.name);
+    const myStudentMap = {};
+    myStudents.forEach(s => { myStudentMap[s.id] = s; });
+
+    const filterSiswaId = document.getElementById("guruFilterAbsenSiswa")?.value || "all";
+    const absTbody = document.getElementById("guruAbsensiTable");
+    absTbody.innerHTML = "";
+
+    const filteredAbs = Object.entries(dbCache.attendance)
+      .filter(([key, a]) => a && myStudentMap[a.siswaId] && (filterSiswaId === "all" || a.siswaId === filterSiswaId))
+      .reverse();
+
+    if (filteredAbs.length === 0) {
+      absTbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-xs text-slate-400">Belum ada data absensi siswa bimbingan.</td></tr>`;
+      return;
+    }
+
+    filteredAbs.forEach(([attKey, a]) => {
+      const s = myStudentMap[a.siswaId];
+      absTbody.innerHTML += `<tr class="border-b hover:bg-slate-50">
+        <td class="p-3"><strong>${s.name}</strong><br><span class="text-xs text-slate-500">${s.kelas || "-"}</span></td>
+        <td class="p-3 text-xs text-slate-600">${s.tempat || "-"}</td>
+        <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${a.tipe === 'Masuk' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${a.tipe}</span></td>
+        <td class="p-3 text-xs text-slate-700 font-medium">${a.waktu}</td>
+        <td class="p-3">${renderLocationCellHTML(a)}</td>
+        <td class="p-3 text-center">${renderPhotoCellHTML(attKey, a)}</td>
+      </tr>`;
+    });
+  }
+
+  // =========================================================================
+  // RENDER DUDIKA
+  // =========================================================================
+  function renderDudika() {
+    document.getElementById("dashboardDudika").classList.remove("hidden");
+    document.getElementById("dudikaWelcome").textContent = currentUser.name;
+    document.getElementById("dudikaInfo").textContent = `Instansi / Dunia Kerja: ${currentUser.tempat}${currentUser.jabatan ? " (" + currentUser.jabatan + ")" : ""}`;
+
+    const pimpinanSaatIni = currentUser.pimpinan || getPimpinanByTempat(currentUser.tempat);
+    const bannerEl = document.getElementById("dudikaPimpinanBanner");
+    bannerEl.textContent = pimpinanSaatIni
+      ? `✓ Pimpinan DUDIKA Tercatat: ${pimpinanSaatIni}`
+      : "⚠ Nama Pimpinan DUDIKA belum diisi — silakan lengkapi pada formulir di bawah.";
+
+    const inputPimpinan = document.getElementById("dudikaInputPimpinan");
+    const inputPembimbing = document.getElementById("dudikaInputPembimbing");
+    const inputJabatan = document.getElementById("dudikaInputJabatan");
+    if (document.activeElement !== inputPimpinan) inputPimpinan.value = pimpinanSaatIni || "";
+    if (document.activeElement !== inputPembimbing) inputPembimbing.value = currentUser.name || "";
+    if (document.activeElement !== inputJabatan) inputJabatan.value = currentUser.jabatan || "";
+
+    const siswaList = Object.values(dbCache.users).filter(u => u && u.role === "siswa" && u.tempat === currentUser.tempat);
+    const siswaMap = {};
+    const select = document.getElementById("dudikaSelectSiswa");
+    const listTable = document.getElementById("dudikaSiswaListTable");
+    select.innerHTML = "";
+    listTable.innerHTML = "";
+
+    siswaList.forEach(s => {
+      siswaMap[s.id] = s;
+      const g = dbCache.grades[s.id] || {};
+      const rep = dbCache.reportsMeta[s.id];
+      select.innerHTML += `<option value="${s.id}">${s.name} (${s.kelas})</option>`;
+      listTable.innerHTML += `<tr class="border-b hover:bg-slate-50">
+        <td class="p-3">${getStatusBadgeHTML("siswa", s.id)}</td>
+        <td class="p-3"><strong>${s.name}</strong><br><span class="text-xs text-slate-500">NISN: ${s.id}</span></td>
+        <td class="p-3 text-xs font-semibold">${s.kelas}</td>
+        <td class="p-3 text-xs">${s.guru || "-"}</td>
+        <td class="p-3 text-center">
+          ${rep ? `<button onclick="downloadStudentPDF('${s.id}')" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-xs font-semibold px-2.5 py-1 rounded-lg">📄 Unduh PDF</button>` : '<span class="text-xs text-slate-400">Belum ada</span>'}
+        </td>
+        <td class="p-3 text-center font-bold text-amber-700">${g.dudika ?? "-"}</td>
+      </tr>`;
+    });
+
+    const absTbody = document.getElementById("dudikaAbsensiTable");
+    absTbody.innerHTML = "";
+    const dudikaAbs = Object.entries(dbCache.attendance)
+      .filter(([key, a]) => a && siswaMap[a.siswaId])
+      .reverse();
+
+    if (dudikaAbs.length === 0) {
+      absTbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-xs text-slate-400">Belum ada catatan absensi siswa di instansi Anda.</td></tr>`;
+    } else {
+      dudikaAbs.forEach(([attKey, a]) => {
+        const s = siswaMap[a.siswaId];
+        absTbody.innerHTML += `<tr class="border-b hover:bg-slate-50">
+          <td class="p-3"><strong>${s.name}</strong><br><span class="text-xs text-slate-500">${s.kelas || "-"}</span></td>
+          <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${a.tipe === 'Masuk' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${a.tipe}</span></td>
+          <td class="p-3 text-xs text-slate-700 font-medium">${a.waktu}</td>
+          <td class="p-3">${renderLocationCellHTML(a)}</td>
+          <td class="p-3 text-center">${renderPhotoCellHTML(attKey, a)}</td>
+        </tr>`;
+      });
+    }
+
+    const tbody = document.getElementById("dudikaJurnalTable");
+    tbody.innerHTML = "";
+    const dudikaJurnals = Object.values(dbCache.journals)
+      .filter(j => j && (j.tempat === currentUser.tempat || siswaMap[j.siswaId]))
+      .sort((a, b) => (b.tanggal || "").localeCompare(a.tanggal || ""));
+
+    if (dudikaJurnals.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-xs text-slate-400">Belum ada jurnal harian siswa di instansi Anda.</td></tr>`;
+    } else {
+      dudikaJurnals.forEach(j => {
+        const s = siswaMap[j.siswaId] || {};
+        tbody.innerHTML += `<tr class="border-b hover:bg-slate-50">
+          <td class="p-3 font-semibold">${j.siswaName}</td>
+          <td class="p-3 text-xs">${s.kelas || "-"}</td>
+          <td class="p-3 whitespace-nowrap text-xs">${j.tanggal}</td>
+          <td class="p-3">${j.kegiatan}<br><span class="text-xs text-slate-500">${j.alat || ""}</span></td>
+          <td class="p-3">
+            ${j.statusDudika === 'Disetujui'
+              ? '<span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">✓ Sudah Diparaf</span>'
+              : `<button onclick="verifikasiJurnal('${j.id}', 'dudika', 'Disetujui')" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Paraf Jurnal</button>`}
+          </td>
+        </tr>`;
+      });
+    }
+  }
+
+  async function verifikasiJurnal(jId, oleh, status) {
+    const j = dbCache.journals[jId];
+    if (!j) return;
+    if (oleh === "guru") {
+      const note = await showPopupPrompt(j.catatan || "Bagus, pertahankan.");
+      if (note === null) return;
+      j.statusGuru = status;
+      j.catatan = note;
+    } else {
+      j.statusDudika = status;
+    }
+    await dbPut(`journals/${jId}`, j);
+    await syncAll();
+  }
+
+  async function submitNilaiGuru(e) {
+    e.preventDefault();
+    const sId = document.getElementById("guruSelectSiswa").value;
+    const nilai = Number(document.getElementById("guruInputNilai").value);
+    const current = dbCache.grades[sId] || {};
+    current.guru = nilai;
+    await dbPut(`grades/${sId}`, current);
+    showPopupAlert("Nilai Tersimpan", "Nilai laporan dari Guru Pembimbing berhasil disimpan.", "success");
+    await syncAll();
+  }
+
+  async function submitNilaiDudika(e) {
+    e.preventDefault();
+    const sId = document.getElementById("dudikaSelectSiswa").value;
+    const disiplin = Number(document.getElementById("nDisiplin").value);
+    const kerjasama = Number(document.getElementById("nKerjasama").value);
+    const teknis = Number(document.getElementById("nTeknis").value);
+    const rata = Math.round((disiplin + kerjasama + teknis) / 3);
+
+    const current = dbCache.grades[sId] || {};
+    current.disiplin = disiplin;
+    current.kerjasama = kerjasama;
+    current.teknis = teknis;
+    current.dudika = rata;
+
+    await dbPut(`grades/${sId}`, current);
+    showPopupAlert("Nilai DUDIKA Tersimpan", `Nilai kompetensi kerja (Rata-rata: ${rata}) berhasil disimpan.`, "success");
+    await syncAll();
+  }
+
+  setInterval(() => { if (currentUser && isFirebaseConfigured) syncAll(); }, 15000);
+</script>
+</body>
+</html>
