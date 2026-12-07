@@ -93,10 +93,10 @@
             </div>
           </div>
           <div class="flex items-center gap-3 bg-white/10 p-3 rounded-2xl">
-            <div class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center shrink-0"><i class="fa-solid fa-shield-halved"></i></div>
+            <div class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center shrink-0"><i class="fa-solid fa-bolt"></i></div>
             <div>
-              <p class="font-bold">Auto-Session & Mode Ringan</p>
-              <p class="text-violet-200 text-[11px]">Tetap login otomatis & hemat kuota</p>
+              <p class="font-bold">Ultra-Fast Engine & Auto-Session</p>
+              <p class="text-violet-200 text-[11px]">Paginasi ringan & tetap login 7 hari</p>
             </div>
           </div>
         </div>
@@ -206,9 +206,7 @@
 <!-- ======================================================================= -->
 <div id="lmsWorkspace" class="hidden h-screen overflow-hidden flex flex-col md:flex-row">
 
-  <!-- ===================================================================== -->
-  <!-- 1. SIDEBAR KIRI (NAVIGASI & PROFIL PENGGUNA AKTIF)                    -->
-  <!-- ===================================================================== -->
+  <!-- 1. SIDEBAR KIRI -->
   <aside id="lmsSidebar" class="w-full md:w-64 bg-white border-b md:border-b-0 md:border-r border-slate-200/80 flex flex-col justify-between shrink-0 z-30 no-print overflow-y-auto">
     <div>
       <!-- Brand Logo -->
@@ -227,9 +225,8 @@
         </button>
       </div>
 
-      <!-- Konten Sidebar yang bisa di-collapse di HP -->
+      <!-- Konten Sidebar -->
       <div id="sidebarCollapsible" class="hidden md:block">
-        <!-- Kartu Profil User -->
         <div class="p-5 flex flex-col items-center text-center border-b border-slate-100">
           <div class="relative">
             <div id="sidebarAvatarCircle" class="w-20 h-20 rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 text-white flex items-center justify-center text-2xl font-extrabold ring-4 ring-violet-50 shadow-sm">
@@ -240,11 +237,10 @@
           <h3 id="sidebarUserName" class="mt-3 font-bold text-slate-800 text-sm line-clamp-1">Memuat...</h3>
           <p id="sidebarUserRole" class="text-xs text-slate-400 mt-0.5">-</p>
           <span class="mt-2 inline-flex items-center gap-1.5 text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/70 px-2.5 py-0.5 rounded-full">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Sesi Aktif • Terhubung
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Sesi Aktif • Mode Cepat
           </span>
         </div>
 
-        <!-- MAIN MENU DINAMIS SESUAI ROLE -->
         <div class="px-3 py-4">
           <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Main Menu</p>
           <nav id="sidebarMainMenu" class="space-y-1"></nav>
@@ -265,7 +261,6 @@
       </div>
     </div>
 
-    <!-- Info Jam Presensi -->
     <div class="hidden md:block p-3.5 m-3 bg-violet-50/80 rounded-2xl border border-violet-100">
       <div class="flex items-center gap-2 text-violet-700 font-bold text-[11px]">
         <i class="fa-regular fa-clock"></i> Jadwal Presensi PKL
@@ -276,13 +271,11 @@
     </div>
   </aside>
 
-  <!-- ===================================================================== -->
-  <!-- 2. KONTEN UTAMA KANAN (HEADER + RINGKASAN + TABEL LMS FULL WIDTH)      -->
-  <!-- ===================================================================== -->
+  <!-- 2. KONTEN UTAMA KANAN -->
   <main class="flex-1 flex flex-col min-w-0 bg-[#F8F9FC] overflow-y-auto">
     
     <!-- Top Header Bar -->
-    <header class="h-16 bg-white/90 backdrop-blur-md border-b border-slate-200/70 px-6 flex items-center justify-between gap-4 shrink-0 sticky top-0 z-20 no-print">
+    <header class="h-16 bg-white/95 border-b border-slate-200/70 px-6 flex items-center justify-between gap-4 shrink-0 sticky top-0 z-20 no-print">
       <div class="flex items-center gap-3 min-w-0">
         <h2 id="topBarTitle" class="text-lg md:text-xl font-extrabold text-slate-800 truncate">Dashboard</h2>
         <span id="liveHeaderClock" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-violet-50 text-violet-700 border border-violet-200/60">
@@ -290,7 +283,6 @@
         </span>
       </div>
 
-      <!-- Tombol Aksi Cepat di Header -->
       <div id="topBarQuickActions" class="flex items-center gap-2 shrink-0"></div>
     </header>
 
@@ -298,7 +290,7 @@
     <div class="p-5 md:p-6 space-y-6 flex-1">
 
       <!-- ================================================================= -->
-      <!-- VIEW 1: ADMIN SEKOLAH / POKJA PKL                                 -->
+      <!-- VIEW 1: ADMIN SEKOLAH / POKJA PKL (DENGAN PAGINASI & LAZY RENDER) -->
       <!-- ================================================================= -->
       <section id="dashboardAdmin" class="hidden space-y-6">
         <!-- Kartu Statistik Ringkas -->
@@ -337,22 +329,22 @@
           </div>
         </div>
 
-        <!-- TAB 1 ADMIN: TABEL SISWA -->
+        <!-- TAB 1 ADMIN: TABEL SISWA (PAGINASI 25/HALAMAN) -->
         <div id="adminTabRekap" class="bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden">
           <div class="p-5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3">
             <div>
               <h3 class="font-bold text-base text-slate-800">Rekapitulasi Siswa, Nilai & Kehadiran PKL</h3>
-              <p class="text-xs text-slate-400">Data seluruh siswa kelas XII peserta PKL SMKN 1 Parittiga</p>
+              <p class="text-xs text-slate-400">Menampilkan 25 siswa per halaman agar ringan & cepat</p>
             </div>
             <div class="flex flex-wrap items-center gap-2.5">
               <div class="relative">
-                <input id="adminSearchInput" onkeyup="renderAdminTable()" type="text" placeholder="Search siswa, tempat, guru..." class="w-56 pl-4 pr-9 py-2 text-xs bg-slate-100/80 border border-transparent focus:bg-white focus:border-violet-400 rounded-full outline-none transition" />
+                <input id="adminSearchInput" oninput="debouncedAdminSearch('rekap')" type="text" placeholder="Cari siswa, tempat, guru..." class="w-56 pl-4 pr-9 py-2 text-xs bg-slate-100/80 border border-transparent focus:bg-white focus:border-violet-400 rounded-full outline-none transition" />
                 <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute right-3.5 top-2.5"></i>
               </div>
-              <select id="adminRekapKelasFilter" onchange="renderAdminTable()" class="px-3.5 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-full text-slate-600 outline-none cursor-pointer">
+              <select id="adminRekapKelasFilter" onchange="resetAdminPage('rekap'); renderAdminTable()" class="px-3.5 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-full text-slate-600 outline-none cursor-pointer">
                 <option value="all">Semua Kelas</option>
               </select>
-              <select id="adminRekapSort" onchange="renderAdminTable()" class="px-3.5 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-full text-slate-600 outline-none cursor-pointer">
+              <select id="adminRekapSort" onchange="resetAdminPage('rekap'); renderAdminTable()" class="px-3.5 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-full text-slate-600 outline-none cursor-pointer">
                 <option value="name_asc">Nama (A - Z)</option>
                 <option value="name_desc">Nama (Z - A)</option>
                 <option value="kelas_asc">Kelas</option>
@@ -383,9 +375,10 @@
               <tbody id="adminRekapTable" class="divide-y divide-slate-100 text-xs"></tbody>
             </table>
           </div>
+          <div id="adminRekapPagination" class="p-4 border-t border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
         </div>
 
-        <!-- TAB 2 ADMIN: REKAP ABSEN -->
+        <!-- TAB 2 ADMIN: REKAP ABSEN (PAGINASI 25/HALAMAN) -->
         <div id="adminTabAbsen" class="hidden bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden">
           <div class="p-5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3">
             <div>
@@ -393,10 +386,10 @@
               <p class="text-xs text-slate-400">Masuk ≥ 07.00 WIB, Pulang ≤ 18.00 WIB, koordinat GPS, dan foto bukti.</p>
             </div>
             <div class="flex flex-wrap gap-2">
-              <select id="adminAbsenKelasFilter" onchange="renderAdminAbsenTab()" class="border border-slate-200 rounded-full px-3.5 py-2 text-xs bg-white font-semibold">
+              <select id="adminAbsenKelasFilter" onchange="resetAdminPage('absen'); renderAdminAbsenTab()" class="border border-slate-200 rounded-full px-3.5 py-2 text-xs bg-white font-semibold">
                 <option value="all">Semua Kelas</option>
               </select>
-              <input id="adminAbsenSearch" onkeyup="renderAdminAbsenTab()" type="text" placeholder="Cari siswa / tempat PKL..." class="border border-slate-200 rounded-full px-4 py-2 text-xs w-52 bg-slate-50" />
+              <input id="adminAbsenSearch" oninput="debouncedAdminSearch('absen')" type="text" placeholder="Cari siswa / tempat PKL..." class="border border-slate-200 rounded-full px-4 py-2 text-xs w-52 bg-slate-50" />
               <button onclick="exportRekapAbsensiXLSX()" class="bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold px-4 py-2 rounded-full">⬇ Export .XLSX</button>
             </div>
           </div>
@@ -415,9 +408,10 @@
               <tbody id="adminAbsenTabTable" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
+          <div id="adminAbsenPagination" class="p-4 border-t border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
         </div>
 
-        <!-- TAB 3 ADMIN: REKAP JURNAL (DENGAN AKSI EDIT & HAPUS) -->
+        <!-- TAB 3 ADMIN: REKAP JURNAL (PAGINASI 25/HALAMAN) -->
         <div id="adminTabJurnal" class="hidden bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden">
           <div class="p-5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3">
             <div>
@@ -425,10 +419,10 @@
               <p class="text-xs text-slate-400">Kelola, edit, atau hapus logbook harian siswa beserta paraf DUDIKA & validasi Guru.</p>
             </div>
             <div class="flex flex-wrap gap-2">
-              <select id="adminJurnalKelasFilter" onchange="renderAdminJurnalTab()" class="border border-slate-200 rounded-full px-3.5 py-2 text-xs bg-white font-semibold">
+              <select id="adminJurnalKelasFilter" onchange="resetAdminPage('jurnal'); renderAdminJurnalTab()" class="border border-slate-200 rounded-full px-3.5 py-2 text-xs bg-white font-semibold">
                 <option value="all">Semua Kelas</option>
               </select>
-              <input id="adminJurnalSearch" onkeyup="renderAdminJurnalTab()" type="text" placeholder="Cari siswa / kegiatan..." class="border border-slate-200 rounded-full px-4 py-2 text-xs w-52 bg-slate-50" />
+              <input id="adminJurnalSearch" oninput="debouncedAdminSearch('jurnal')" type="text" placeholder="Cari siswa / kegiatan..." class="border border-slate-200 rounded-full px-4 py-2 text-xs w-52 bg-slate-50" />
               <button onclick="exportRekapJurnalXLSX()" class="bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold px-4 py-2 rounded-full">⬇ Export .XLSX</button>
             </div>
           </div>
@@ -449,9 +443,10 @@
               <tbody id="adminJurnalTabTable" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
+          <div id="adminJurnalPagination" class="p-4 border-t border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
         </div>
 
-        <!-- TAB 4 ADMIN: KELOLA PENGGUNA & EXCEL -->
+        <!-- TAB 4 ADMIN: KELOLA PENGGUNA & EXCEL (PAGINASI 25/HALAMAN) -->
         <div id="adminTabUsers" class="hidden space-y-5">
           <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-2xs space-y-4">
             <div class="flex flex-wrap justify-between items-start gap-3">
@@ -511,14 +506,14 @@
                 <p class="text-xs text-slate-400">Kelola PIN, edit identitas, atau hapus akun pengguna.</p>
               </div>
               <div class="flex flex-wrap gap-2">
-                <select id="adminFilterRole" onchange="renderAdminUsersTable()" class="border border-slate-200 rounded-full px-3.5 py-1.5 text-xs bg-white font-semibold">
+                <select id="adminFilterRole" onchange="resetAdminPage('users'); renderAdminUsersTable()" class="border border-slate-200 rounded-full px-3.5 py-1.5 text-xs bg-white font-semibold">
                   <option value="all">Semua Peran</option>
                   <option value="siswa">Siswa PKL</option>
                   <option value="guru">Guru Pembimbing</option>
                   <option value="dudika">Pembimbing DUDIKA</option>
                   <option value="admin">Admin Sekolah</option>
                 </select>
-                <select id="adminUsersSort" onchange="renderAdminUsersTable()" class="border border-slate-200 rounded-full px-3.5 py-1.5 text-xs bg-white font-semibold">
+                <select id="adminUsersSort" onchange="resetAdminPage('users'); renderAdminUsersTable()" class="border border-slate-200 rounded-full px-3.5 py-1.5 text-xs bg-white font-semibold">
                   <option value="role_name">Peran & Nama (A-Z)</option>
                   <option value="name_asc">Nama (A-Z)</option>
                   <option value="name_desc">Nama (Z-A)</option>
@@ -526,7 +521,7 @@
                   <option value="tempat_asc">Tempat PKL</option>
                   <option value="online_desc">Online Dahulu</option>
                 </select>
-                <input id="adminUserSearch" onkeyup="renderAdminUsersTable()" type="text" placeholder="Cari nama, ID..." class="border border-slate-200 rounded-full px-3.5 py-1.5 text-xs w-48 bg-slate-50" />
+                <input id="adminUserSearch" oninput="debouncedAdminSearch('users')" type="text" placeholder="Cari nama, ID..." class="border border-slate-200 rounded-full px-3.5 py-1.5 text-xs w-48 bg-slate-50" />
               </div>
             </div>
 
@@ -560,6 +555,7 @@
               </thead>
               <tbody id="adminUsersTable" class="divide-y divide-slate-100"></tbody>
             </table>
+            <div id="adminUsersPagination" class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
           </div>
         </div>
       </section>
@@ -568,7 +564,6 @@
       <!-- VIEW 2: SISWA PKL                                                 -->
       <!-- ================================================================= -->
       <section id="dashboardSiswa" class="hidden space-y-6">
-        <!-- Banner Status Pembimbing & Tombol Absensi -->
         <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-2xs flex flex-wrap justify-between items-center gap-4">
           <div>
             <p id="siswaInfo" class="text-xs font-medium text-slate-500"></p>
@@ -590,7 +585,6 @@
           </div>
         </div>
 
-        <!-- Kartu Nilai Siswa -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-2xs">
             <p class="text-xs font-semibold text-slate-400">Nilai Dunia Kerja (DUDIKA - 60%)</p>
@@ -652,7 +646,6 @@
             </form>
           </div>
 
-          <!-- Upload Laporan PDF -->
           <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-2xs no-print">
             <div class="flex flex-wrap justify-between items-start gap-2 mb-3">
               <div>
@@ -717,7 +710,7 @@
           </div>
         </div>
 
-        <!-- TAB 3 SISWA: REKAP JURNAL (DENGAN AKSI EDIT & HAPUS) -->
+        <!-- TAB 3 SISWA: REKAP JURNAL -->
         <div id="siswaTabJurnal" class="hidden bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden">
           <div class="p-5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3">
             <div>
@@ -751,7 +744,6 @@
       <!-- VIEW 3: GURU PEMBIMBING                                           -->
       <!-- ================================================================= -->
       <section id="dashboardGuru" class="hidden space-y-6">
-        <!-- Ringkasan Guru -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-2xs">
             <p class="text-xs font-semibold text-slate-400">Total Siswa Bimbingan</p>
@@ -775,7 +767,6 @@
           </div>
         </div>
 
-        <!-- TAB 1 GURU: SISWA BIMBINGAN & PENILAIAN -->
         <div id="guruTabUtama" class="space-y-6">
           <div class="bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden">
             <div class="p-5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3">
@@ -836,7 +827,6 @@
           </div>
         </div>
 
-        <!-- TAB 2 GURU: REKAP ABSEN -->
         <div id="guruTabAbsen" class="hidden bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden">
           <div class="p-5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2">
             <div>
@@ -867,7 +857,6 @@
           </div>
         </div>
 
-        <!-- TAB 3 GURU: REKAP JURNAL -->
         <div id="guruTabJurnal" class="hidden bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden">
           <div class="p-5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2">
             <div>
@@ -922,7 +911,6 @@
           </div>
         </div>
 
-        <!-- TAB 1 DUDIKA -->
         <div id="dudikaTabUtama" class="space-y-6">
           <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-2xs">
             <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
@@ -1015,7 +1003,6 @@
           </div>
         </div>
 
-        <!-- TAB 2 DUDIKA: REKAP ABSEN -->
         <div id="dudikaTabAbsen" class="hidden bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden">
           <div class="p-5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2">
             <div>
@@ -1040,7 +1027,6 @@
           </div>
         </div>
 
-        <!-- TAB 3 DUDIKA: REKAP JURNAL -->
         <div id="dudikaTabJurnal" class="hidden bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden">
           <div class="p-5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2">
             <div>
@@ -1076,7 +1062,7 @@
 <!-- SEMUA MODAL INTERAKTIF (EDIT JURNAL, ABSENSI, IZIN, SUSULAN, PROFIL)    -->
 <!-- ======================================================================= -->
 
-<!-- MODAL EDIT JURNAL (UNTUK SISWA & ADMIN) -->
+<!-- MODAL EDIT JURNAL -->
 <div id="editJurnalModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-[65] flex items-center justify-center p-4 no-print">
   <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 space-y-4 max-h-[92vh] overflow-y-auto">
     <div class="flex justify-between items-center border-b border-slate-100 pb-3">
@@ -1550,18 +1536,68 @@
   const MAX_GURU_CHANGES = 3;
 
   // =========================================================================
-  // KONFIGURASI SESSION & ANTI-LAG (CONCURRENCY LOCK + SMART INTERVAL)
+  // KONFIGURASI SESSION, PAGINASI & ANTI-LAG ADMIN
   // =========================================================================
   const SESSION_STORAGE_KEY = "epkl_user_session_v1";
-  const SESSION_DURATION_MS = 7 * 24 * 60 * 60 * 1000; // Berlaku 7 hari
+  const SESSION_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
   let isSyncInProgress = false;
   let lastPresenceUpdateTs = 0;
+
+  // State Paginasi & Tab Aktif Admin (25 baris per halaman -> 10x lebih ringan)
+  const ADMIN_PAGE_SIZE = 25;
+  let currentAdminTab = "rekap";
+  let adminPageState = { rekap: 1, absen: 1, jurnal: 1, users: 1 };
+  let adminSearchTimers = {};
+
+  function resetAdminPage(section) {
+    adminPageState[section] = 1;
+  }
+
+  function debouncedAdminSearch(section) {
+    clearTimeout(adminSearchTimers[section]);
+    adminSearchTimers[section] = setTimeout(() => {
+      adminPageState[section] = 1;
+      if (section === "rekap") renderAdminTable();
+      else if (section === "absen") renderAdminAbsenTab();
+      else if (section === "jurnal") renderAdminJurnalTab();
+      else if (section === "users") renderAdminUsersTable();
+    }, 250);
+  }
+
+  function changeAdminPage(section, newPage) {
+    adminPageState[section] = newPage;
+    if (section === "rekap") renderAdminTable();
+    else if (section === "absen") renderAdminAbsenTab();
+    else if (section === "jurnal") renderAdminJurnalTab();
+    else if (section === "users") renderAdminUsersTable();
+  }
+
+  function renderPaginationControls(containerId, section, totalItems, currentPage) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    const totalPages = Math.max(1, Math.ceil(totalItems / ADMIN_PAGE_SIZE));
+    const safePage = Math.min(Math.max(1, currentPage), totalPages);
+    const startIdx = totalItems === 0 ? 0 : ((safePage - 1) * ADMIN_PAGE_SIZE) + 1;
+    const endIdx = Math.min(totalItems, safePage * ADMIN_PAGE_SIZE);
+
+    el.innerHTML = `
+      <span class="text-slate-500 font-medium">Menampilkan <strong>${startIdx}–${endIdx}</strong> dari <strong>${totalItems}</strong> data</span>
+      <div class="flex items-center gap-1.5">
+        <button type="button" ${safePage <= 1 ? "disabled" : `onclick="changeAdminPage('${section}', ${safePage - 1})"`} class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold text-slate-700 disabled:opacity-40 hover:bg-slate-50">
+          ← Sebelumnya
+        </button>
+        <span class="px-3 py-1.5 font-bold text-violet-700 bg-violet-50 rounded-xl">Hal ${safePage} / ${totalPages}</span>
+        <button type="button" ${safePage >= totalPages ? "disabled" : `onclick="changeAdminPage('${section}', ${safePage + 1})"`} class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold text-slate-700 disabled:opacity-40 hover:bg-slate-50">
+          Berikutnya →
+        </button>
+      </div>
+    `;
+  }
 
   // Aturan Jam Presensi PKL
   const JAM_MASUK_MULAI_MENIT = 7 * 60;   // 07:00 WIB
   const JAM_PULANG_MAKS_MENIT = 18 * 60;  // 18:00 WIB
 
-  // State Modal Absensi & Jurnal
   let pendingAbsenTipe = "Masuk";
   let absenClockTimer = null;
   let absenCurrentCoords = null;
@@ -1681,7 +1717,6 @@
     }
   }
 
-  // Sinkronisasi otomatis jika user logout di tab lain
   window.addEventListener("storage", (e) => {
     if (e.key === SESSION_STORAGE_KEY && !e.newValue && currentUser) {
       currentUser = null;
@@ -1819,7 +1854,7 @@
   populateAllKelasDropdowns();
 
   // =========================================================================
-  // KOMPRESI GAMBAR RINGAN (ANTI-LAG DATABASE ~45 KB PER FOTO)
+  // KOMPRESI GAMBAR RINGAN (~45 KB PER FOTO)
   // =========================================================================
   function compressImageCanvas(img, maxWidth = 520, quality = 0.60, watermarkLines = []) {
     const scale = img.width > maxWidth ? (maxWidth / img.width) : 1;
@@ -1848,7 +1883,7 @@
   }
 
   // =========================================================================
-  // EDIT & HAPUS JURNAL (UNTUK SISWA & ADMIN)
+  // EDIT & HAPUS JURNAL
   // =========================================================================
   function openEditJurnalModal(jId) {
     const j = dbCache.journals[jId];
@@ -1974,7 +2009,7 @@
   }
 
   // =========================================================================
-  // LOGIKA ABSENSI REAL-TIME (ATURAN JAM 07.00 - 18.00 + WAJIB ABSEN MASUK)
+  // LOGIKA ABSENSI REAL-TIME (07.00 - 18.00 + WAJIB ABSEN MASUK)
   // =========================================================================
   function getLocalIsoDate(dateObj = new Date()) {
     const y = dateObj.getFullYear();
@@ -2596,7 +2631,7 @@
   }
 
   // =========================================================================
-  // FOTO JURNAL & VIEWER FOTO
+  // FOTO JURNAL & VIEWER FOTO (ON-DEMAND LOAD AGAR TABEL SUPER RINGAN)
   // =========================================================================
   function clearJurnalPhoto() {
     jurnalCompressedPhotoBase64 = "";
@@ -2652,10 +2687,11 @@
 
   function closePhotoViewer() {
     document.getElementById("photoViewerModal").classList.add("hidden");
+    document.getElementById("photoViewerImg").src = "";
   }
 
   // =========================================================================
-  // KOMPONEN HELPER TABEL (BADGE, PROGRESS BAR, FOTO)
+  // KOMPONEN HELPER TABEL (TOMBOL RINGAN TANPA MERENDER RATUSAN BASE64 IMG)
   // =========================================================================
   function renderAbsenBadgeWithTimeStatus(a) {
     let badgeClass = "bg-amber-50 text-amber-700 border border-amber-200";
@@ -2699,8 +2735,8 @@
 
   function renderPhotoCellHTML(attKey, a) {
     if (a.photoData) {
-      return `<button type="button" onclick="openPhotoViewer('${attKey}')" class="group inline-flex flex-col items-center gap-1">
-        <img src="${a.photoData}" loading="lazy" alt="Bukti" class="w-10 h-10 rounded-xl object-cover border border-slate-200 group-hover:ring-2 group-hover:ring-violet-500 transition" />
+      return `<button type="button" onclick="openPhotoViewer('${attKey}')" class="inline-flex items-center gap-1 bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200/70 text-[11px] font-bold px-2.5 py-1 rounded-lg transition">
+        <i class="fa-regular fa-image"></i> Lihat Foto
       </button>`;
     }
     return `<span class="text-slate-300">-</span>`;
@@ -2708,8 +2744,8 @@
 
   function renderJurnalPhotoCellHTML(j) {
     if (j.photoData) {
-      return `<button type="button" onclick="openJurnalPhotoViewer('${j.id}')" class="group inline-flex flex-col items-center gap-1">
-        <img src="${j.photoData}" loading="lazy" alt="Foto Jurnal" class="w-10 h-10 rounded-xl object-cover border border-slate-200 group-hover:ring-2 group-hover:ring-violet-500 transition" />
+      return `<button type="button" onclick="openJurnalPhotoViewer('${j.id}')" class="inline-flex items-center gap-1 bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200/70 text-[11px] font-bold px-2.5 py-1 rounded-lg transition">
+        <i class="fa-regular fa-image"></i> Foto
       </button>`;
     }
     return `<span class="text-slate-300">-</span>`;
@@ -2836,7 +2872,7 @@
   }
 
   // =========================================================================
-  // DATABASE HELPERS & OPTIMASI QUERY BERDASARKAN PERAN (ANTI-LAG)
+  // DATABASE HELPERS & QUERY TEROPTIMASI
   // =========================================================================
   function getPimpinanByTempat(tempatName) {
     if (!tempatName) return "";
@@ -2909,7 +2945,6 @@
     return JSON.parse(localStorage.getItem("epkl_" + path) || "{}");
   }
 
-  // Query spesifik per-field untuk mencegah HP siswa mengunduh foto/jurnal seluruh sekolah
   async function dbGetEqualTo(path, field, value) {
     if (!isFirebaseConfigured) {
       const all = JSON.parse(localStorage.getItem("epkl_" + path) || "{}");
@@ -2925,9 +2960,7 @@
       if (res.ok) {
         return (await res.json()) || {};
       }
-    } catch (e) {
-      // Fallback jika indexOn belum diaktifkan di Firebase Rules
-    }
+    } catch (e) {}
     const fallbackAll = await dbGet(path);
     const filtered = {};
     for (const [k, v] of Object.entries(fallbackAll)) {
@@ -2973,8 +3006,7 @@
   async function updateMyPresence(isOnline, force = false) {
     if (!currentUser) return;
     const now = Date.now();
-    // Throttling: tulis presence maksimal setiap 30 detik agar tidak membebani database
-    if (!force && isOnline && (now - lastPresenceUpdateTs) < 30000) return;
+    if (!force && isOnline && (now - lastPresenceUpdateTs) < 35000) return;
     lastPresenceUpdateTs = now;
 
     const key = `${currentUser.role}_${currentUser.id}`;
@@ -2989,7 +3021,7 @@
   function isUserOnline(role, id) {
     const p = dbCache.presence[`${role}_${id}`];
     if (!p || !p.online) return false;
-    return (Date.now() - (p.lastSeen || 0)) < 65000;
+    return (Date.now() - (p.lastSeen || 0)) < 75000;
   }
 
   function getStatusBadgeHTML(role, id) {
@@ -3017,18 +3049,17 @@
   });
 
   // =========================================================================
-  // SINKRONISASI CERDAS BERDASARKAN ROLE (MENCEGAH LAG & DOWNLOAD BERLEBIH)
+  // SINKRONISASI CERDAS BERDASARKAN ROLE
   // =========================================================================
   async function syncAll(force = false) {
     if (!currentUser) return;
-    if (isSyncInProgress && !force) return; // Cegah tumpukan fetch jika sinyal lambat
+    if (isSyncInProgress && !force) return;
     isSyncInProgress = true;
 
     try {
       await updateMyPresence(true, force);
 
       if (currentUser.role === "siswa") {
-        // Siswa HANYA mengunduh data miliknya sendiri + daftar user (untuk status guru/DUDIKA)
         const [users, myJournals, myAttendance, myGrade, presence, myReportMeta] = await Promise.all([
           dbGet("users"),
           dbGetEqualTo("journals", "siswaId", currentUser.id),
@@ -3045,7 +3076,6 @@
         dbCache.presence = presence;
         dbCache.reportsMeta = myReportMeta && myReportMeta.fileName ? { [currentUser.id]: myReportMeta } : {};
       } else {
-        // Admin, Guru, dan DUDIKA memuat paralel secara bersamaan (Promise.all)
         const [users, journals, attendance, grades, presence, reportsMeta] = await Promise.all([
           dbGet("users"),
           dbGet("journals"),
@@ -3063,7 +3093,9 @@
         dbCache.reportsMeta = reportsMeta;
       }
 
-      refreshDynamicDropdowns();
+      if (currentUser.role !== "admin") {
+        refreshDynamicDropdowns();
+      }
 
       const latestSelf = dbCache.users[`${currentUser.role}_${currentUser.id}`];
       if (latestSelf) {
@@ -3077,9 +3109,10 @@
   }
 
   // =========================================================================
-  // SWITCH TAB DI MASING-MASING PERAN USER
+  // SWITCH TAB (LAZY RENDERING KHUSUS ADMIN)
   // =========================================================================
   function switchAdminTab(tab) {
+    currentAdminTab = tab;
     document.getElementById("adminTabRekap").classList.toggle("hidden", tab !== "rekap");
     document.getElementById("adminTabAbsen").classList.toggle("hidden", tab !== "absen");
     document.getElementById("adminTabJurnal").classList.toggle("hidden", tab !== "jurnal");
@@ -3089,9 +3122,10 @@
     const titles = { rekap: "Rekap Siswa & Nilai PKL", absen: "Rekap Absensi Siswa", jurnal: "Rekap Jurnal Kegiatan", users: "Manajemen Akun & Excel" };
     document.getElementById("topBarTitle").textContent = titles[tab] || "Admin Dashboard";
 
-    if (tab === "absen") renderAdminAbsenTab();
-    if (tab === "jurnal") renderAdminJurnalTab();
-    if (tab === "users") renderAdminUsersTable();
+    if (tab === "rekap") renderAdminTable();
+    else if (tab === "absen") renderAdminAbsenTab();
+    else if (tab === "jurnal") renderAdminJurnalTab();
+    else if (tab === "users") renderAdminUsersTable();
   }
 
   function switchSiswaTab(tab) {
@@ -3605,12 +3639,12 @@
     updateSelectedUsersUI();
   }
 
+  // TABEL MANAJEMEN AKUN ADMIN (DENGAN PAGINASI 25/HALAMAN)
   function renderAdminUsersTable() {
     const roleFilter = document.getElementById("adminFilterRole").value;
     const sortBy = document.getElementById("adminUsersSort")?.value || "role_name";
     const keyword = (document.getElementById("adminUserSearch").value || "").toLowerCase();
     const tbody = document.getElementById("adminUsersTable");
-    tbody.innerHTML = "";
 
     const filteredEntries = Object.entries(dbCache.users)
       .filter(([key, u]) => {
@@ -3630,12 +3664,19 @@
         return (uA.role || "").localeCompare(uB.role || "") || (uA.name || "").localeCompare(uB.name || "");
       });
 
-    if (filteredEntries.length === 0) {
+    const totalItems = filteredEntries.length;
+    const totalPages = Math.max(1, Math.ceil(totalItems / ADMIN_PAGE_SIZE));
+    if (adminPageState.users > totalPages) adminPageState.users = totalPages;
+    const startIdx = (adminPageState.users - 1) * ADMIN_PAGE_SIZE;
+    const pageEntries = filteredEntries.slice(startIdx, startIdx + ADMIN_PAGE_SIZE);
+
+    if (pageEntries.length === 0) {
       tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-xs text-slate-400">Tidak ada data pengguna.</td></tr>`;
+      renderPaginationControls("adminUsersPagination", "users", 0, 1);
       return;
     }
 
-    filteredEntries.forEach(([key, u]) => {
+    const rowsHtml = pageEntries.map(([key, u]) => {
       const isProtectedAdmin = key === "admin_admin" || (currentUser && key === `${currentUser.role}_${currentUser.id}`);
       const isChecked = selectedUserKeys.has(key);
       const badgeColor = u.role === "admin" ? "bg-violet-100 text-violet-800"
@@ -3649,7 +3690,7 @@
 
       const safeName = (u.name || "").replace(/'/g, "");
 
-      tbody.innerHTML += `<tr class="hover:bg-slate-50/80 transition">
+      return `<tr class="hover:bg-slate-50/80 transition">
         <td class="p-3 text-center">
           ${!isProtectedAdmin ? `<input type="checkbox" class="user-row-checkbox rounded" data-key="${key}" ${isChecked ? "checked" : ""} onchange="toggleUserCheckbox('${key}', this.checked)" />` : ""}
         </td>
@@ -3664,13 +3705,17 @@
           ${!isProtectedAdmin ? `<button onclick="adminDeleteUser('${key}', '${safeName}')" class="bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg">Hapus</button>` : ""}
         </td>
       </tr>`;
-    });
+    }).join("");
+
+    tbody.innerHTML = rowsHtml;
+    renderPaginationControls("adminUsersPagination", "users", totalItems, adminPageState.users);
     updateSelectedUsersUI();
   }
 
   function openAdminEditModal(userKey) {
     const u = dbCache.users[userKey];
     if (!u) return;
+    refreshDynamicDropdowns();
 
     document.getElementById("admEditKey").value = userKey;
     document.getElementById("admEditRole").value = u.role;
@@ -3748,7 +3793,6 @@
     closeAdminEditModal();
     showPopupAlert("Berhasil Disimpan", `Data akun ${u.name} diperbarui.`, "success");
     await syncAll(true);
-    renderAdminUsersTable();
   }
 
   async function cleanupStudentRelatedData(siswaId) {
@@ -3773,7 +3817,6 @@
     if (u && u.role === "siswa") await cleanupStudentRelatedData(u.id);
     selectedUserKeys.delete(key);
     await syncAll(true);
-    renderAdminUsersTable();
   }
 
   async function deleteSelectedUsers() {
@@ -3790,7 +3833,6 @@
     }
     selectedUserKeys.clear();
     await syncAll(true);
-    renderAdminUsersTable();
   }
 
   async function bulkDeleteByCategory(category) {
@@ -3827,7 +3869,6 @@
     }
     selectedUserKeys.clear();
     await syncAll(true);
-    renderAdminUsersTable();
   }
 
   // =========================================================================
@@ -3943,7 +3984,7 @@
   }
 
   // =========================================================================
-  // RENDER ADMIN
+  // RENDER ADMIN (LAZY TAB RENDERING + SINGLE-PASS O(N) AGGREGATION)
   // =========================================================================
   function renderAdmin() {
     document.getElementById("dashboardAdmin").classList.remove("hidden");
@@ -3967,12 +4008,11 @@
     document.getElementById("statTotalReports").textContent = reports.length;
     document.getElementById("statTotalJurnal").textContent = `${journals.length} Logbook`;
 
-    renderAdminTable();
-    renderAdminAbsenTab();
-    renderAdminJurnalTab();
-    if (!document.getElementById("adminTabUsers").classList.contains("hidden")) {
-      renderAdminUsersTable();
-    }
+    // HANYA RENDER TAB YANG SEDANG AKTIF (Mencegah freeze browser!)
+    if (currentAdminTab === "rekap") renderAdminTable();
+    else if (currentAdminTab === "absen") renderAdminAbsenTab();
+    else if (currentAdminTab === "jurnal") renderAdminJurnalTab();
+    else if (currentAdminTab === "users") renderAdminUsersTable();
   }
 
   function renderAdminTable() {
@@ -3980,14 +4020,26 @@
     const kelasFilter = document.getElementById("adminRekapKelasFilter")?.value || "all";
     const sortBy = document.getElementById("adminRekapSort")?.value || "name_asc";
     const siswaList = Object.values(dbCache.users).filter(u => u && u.role === "siswa");
-    const journals = Object.values(dbCache.journals);
-    const attendances = Object.values(dbCache.attendance);
     const tbody = document.getElementById("adminRekapTable");
-    tbody.innerHTML = "";
+
+    // Pre-aggregate jumlah hadir & jurnal OK dalam satu kali loop O(N) (bukan O(N^2))
+    const hadirMap = {};
+    for (const a of Object.values(dbCache.attendance)) {
+      if (a && a.siswaId && a.tipe === "Masuk") {
+        hadirMap[a.siswaId] = (hadirMap[a.siswaId] || 0) + 1;
+      }
+    }
+    const jurnalOkMap = {};
+    for (const j of Object.values(dbCache.journals)) {
+      if (j && j.siswaId && j.statusGuru === "Disetujui" && j.statusDudika === "Disetujui") {
+        jurnalOkMap[j.siswaId] = (jurnalOkMap[j.siswaId] || 0) + 1;
+      }
+    }
 
     const enriched = siswaList
       .filter(s => {
         if (kelasFilter !== "all" && (s.kelas || "") !== kelasFilter) return false;
+        if (!keyword) return true;
         return (s.name || "").toLowerCase().includes(keyword) ||
           (s.kelas || "").toLowerCase().includes(keyword) ||
           (s.tempat || "").toLowerCase().includes(keyword) ||
@@ -3996,8 +4048,8 @@
       })
       .map(s => {
         const g = dbCache.grades[s.id] || {};
-        const hadirCount = attendances.filter(a => a && a.siswaId === s.id && a.tipe === "Masuk").length;
-        const jurnalOk = journals.filter(j => j && j.siswaId === s.id && j.statusGuru === "Disetujui" && j.statusDudika === "Disetujui").length;
+        const hadirCount = hadirMap[s.id] || 0;
+        const jurnalOk = jurnalOkMap[s.id] || 0;
         const nAkhirNum = (g.dudika != null && g.guru != null) ? Number(((g.dudika * 0.6) + (g.guru * 0.4)).toFixed(1)) : -1;
         const onlineFlag = isUserOnline("siswa", s.id) ? 1 : 0;
         return { s, g, hadirCount, jurnalOk, nAkhirNum, onlineFlag };
@@ -4014,27 +4066,37 @@
         return 0;
       });
 
-    if (enriched.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="10" class="p-6 text-center text-xs text-slate-400">Belum ada data siswa sesuai filter.</td></tr>`;
+    const totalItems = enriched.length;
+    const totalPages = Math.max(1, Math.ceil(totalItems / ADMIN_PAGE_SIZE));
+    if (adminPageState.rekap > totalPages) adminPageState.rekap = totalPages;
+    const startIdx = (adminPageState.rekap - 1) * ADMIN_PAGE_SIZE;
+    const pageItems = enriched.slice(startIdx, startIdx + ADMIN_PAGE_SIZE);
+
+    if (pageItems.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="10" class="p-8 text-center text-slate-400">Tidak ada data siswa yang cocok.</td></tr>`;
+      renderPaginationControls("adminRekapPagination", "rekap", 0, 1);
       return;
     }
 
-    enriched.forEach(({ s, g, hadirCount, jurnalOk, nAkhirNum }) => {
+    const rowsHtml = pageItems.map(({ s, g, hadirCount, jurnalOk, nAkhirNum }) => {
       const rep = dbCache.reportsMeta[s.id];
       const nAkhirDisplay = nAkhirNum >= 0 ? nAkhirNum.toFixed(1) : "-";
-      const safeName = (s.name || "").replace(/'/g, "");
-      const pimpinanNama = getPimpinanByTempat(s.tempat);
+      const pimpinanText = getPimpinanByTempat(s.tempat);
 
-      tbody.innerHTML += `<tr class="hover:bg-slate-50/90 transition">
+      const pdfBtn = rep
+        ? `<button onclick="downloadStudentPDF('${s.id}')" class="bg-violet-50 hover:bg-violet-100 text-violet-700 font-bold text-[11px] px-2.5 py-1 rounded-lg">📄 Unduh</button>`
+        : `<span class="text-slate-300">-</span>`;
+
+      return `<tr class="hover:bg-slate-50/90 transition">
         <td class="py-3.5 pl-5 pr-2">
           <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-full bg-violet-100 text-violet-700 font-extrabold text-xs flex items-center justify-center shrink-0">
+            <div class="w-8 h-8 rounded-full bg-violet-100 text-violet-700 font-extrabold text-[11px] flex items-center justify-center shrink-0">
               ${getInitials(s.name)}
             </div>
             <div>
-              <p class="font-bold text-slate-800">${s.name}</p>
+              <p class="font-bold text-slate-800 leading-tight">${s.name}</p>
               <div class="flex items-center gap-1.5 mt-0.5">
-                <span class="text-[11px] text-slate-400 font-mono">${s.id}</span>
+                <span class="text-[10px] font-mono text-slate-400">NISN: ${s.id}</span>
                 ${getStatusBadgeHTML("siswa", s.id)}
               </div>
             </div>
@@ -4042,113 +4104,141 @@
         </td>
         <td class="py-3.5 px-3 font-semibold text-slate-600 whitespace-nowrap">${s.kelas || "-"}</td>
         <td class="py-3.5 px-3">
-          <p class="font-semibold text-slate-700">${s.tempat || "-"}</p>
-          <p class="text-[11px] text-slate-400">Guru: ${s.guru || "-"}${pimpinanNama ? ` • Pimp: ${pimpinanNama}` : ""}</p>
+          <p class="font-bold text-slate-700 leading-tight">${s.tempat || "-"}</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Guru: ${s.guru || "-"}${pimpinanText ? " • Pimp: " + pimpinanText : ""}</p>
         </td>
         <td class="py-3.5 px-3">${renderAttendanceProgressHTML(hadirCount)}</td>
-        <td class="py-3.5 px-3 text-center font-bold text-slate-700">${jurnalOk}</td>
-        <td class="py-3.5 px-3 text-center">
-          ${rep ? `<button onclick="downloadStudentPDF('${s.id}')" class="bg-violet-50 hover:bg-violet-100 text-violet-700 text-[11px] font-bold px-2.5 py-1 rounded-lg">📄 PDF</button>` : '<span class="text-slate-300">-</span>'}
-        </td>
+        <td class="py-3.5 px-3 text-center font-bold text-violet-700">${jurnalOk}</td>
+        <td class="py-3.5 px-3 text-center">${pdfBtn}</td>
         <td class="py-3.5 px-3 text-center">${renderGradePillHTML(g.dudika ?? "-")}</td>
         <td class="py-3.5 px-3 text-center">${renderGradePillHTML(g.guru ?? "-")}</td>
         <td class="py-3.5 px-3 text-center">${renderGradePillHTML(nAkhirDisplay)}</td>
-        <td class="py-3.5 pr-5 pl-2 text-right whitespace-nowrap">
-          <button onclick="openAdminEditModal('siswa_${s.id}')" class="text-violet-600 hover:text-violet-800 p-1.5 rounded-lg transition" title="Edit Siswa">
+        <td class="py-3.5 pr-5 pl-2 text-right">
+          <button onclick="openAdminEditModal('siswa_${s.id}')" class="w-7 h-7 rounded-lg hover:bg-violet-50 text-slate-400 hover:text-violet-700 transition" title="Edit Siswa">
             <i class="fa-solid fa-pen-to-square"></i>
-          </button>
-          <button onclick="adminDeleteUser('siswa_${s.id}', '${safeName}')" class="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg transition" title="Hapus Siswa">
-            <i class="fa-solid fa-trash-can"></i>
           </button>
         </td>
       </tr>`;
-    });
+    }).join("");
+
+    tbody.innerHTML = rowsHtml;
+    renderPaginationControls("adminRekapPagination", "rekap", totalItems, adminPageState.rekap);
   }
 
   function renderAdminAbsenTab() {
     const tbody = document.getElementById("adminAbsenTabTable");
-    if (!tbody) return;
     const kelasFilter = document.getElementById("adminAbsenKelasFilter")?.value || "all";
     const keyword = (document.getElementById("adminAbsenSearch")?.value || "").toLowerCase();
+    const usersMap = {};
+    Object.values(dbCache.users).filter(u => u && u.role === "siswa").forEach(s => { usersMap[s.id] = s; });
 
-    const siswaMap = {};
-    Object.values(dbCache.users).filter(u => u && u.role === "siswa").forEach(s => { siswaMap[s.id] = s; });
-
-    const entries = Object.entries(dbCache.attendance)
-      .filter(([key, a]) => {
+    const allAtt = Object.entries(dbCache.attendance)
+      .filter(([, a]) => {
         if (!a) return false;
-        const s = siswaMap[a.siswaId] || {};
-        if (kelasFilter !== "all" && (a.kelas || s.kelas || "") !== kelasFilter) return false;
-        return (a.nama || s.name || "").toLowerCase().includes(keyword) || (a.tempat || s.tempat || "").toLowerCase().includes(keyword);
+        const s = usersMap[a.siswaId] || {};
+        const kls = a.kelas || s.kelas || "";
+        if (kelasFilter !== "all" && kls !== kelasFilter) return false;
+        if (!keyword) return true;
+        return (a.nama || s.name || "").toLowerCase().includes(keyword) ||
+          (a.tempat || s.tempat || "").toLowerCase().includes(keyword) ||
+          (a.tipe || "").toLowerCase().includes(keyword);
       })
-      .sort((a, b) => (b[1].tanggalIso || "").localeCompare(a[1].tanggalIso || ""));
+      .reverse();
 
-    tbody.innerHTML = "";
-    if (entries.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-xs text-slate-400">Belum ada catatan absensi.</td></tr>`;
+    const totalItems = allAtt.length;
+    const totalPages = Math.max(1, Math.ceil(totalItems / ADMIN_PAGE_SIZE));
+    if (adminPageState.absen > totalPages) adminPageState.absen = totalPages;
+    const startIdx = (adminPageState.absen - 1) * ADMIN_PAGE_SIZE;
+    const pageAtt = allAtt.slice(startIdx, startIdx + ADMIN_PAGE_SIZE);
+
+    if (pageAtt.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-slate-400">Belum ada data absensi.</td></tr>`;
+      renderPaginationControls("adminAbsenPagination", "absen", 0, 1);
       return;
     }
 
-    entries.forEach(([attKey, a]) => {
-      const s = siswaMap[a.siswaId] || {};
-      tbody.innerHTML += `<tr class="hover:bg-slate-50/80">
-        <td class="p-3.5 pl-5"><strong class="text-slate-800">${a.nama || s.name || "-"}</strong><br><span class="text-[11px] text-slate-400">${a.kelas || s.kelas || "-"}</span></td>
-        <td class="p-3.5"><strong class="text-slate-700">${a.tempat || s.tempat || "-"}</strong><br><span class="text-[11px] text-slate-400">Guru: ${a.guru || s.guru || "-"}</span></td>
+    const rowsHtml = pageAtt.map(([attKey, a]) => {
+      const s = usersMap[a.siswaId] || {};
+      return `<tr class="hover:bg-slate-50/80 transition">
+        <td class="p-3.5 pl-5">
+          <p class="font-bold text-slate-800">${a.nama || s.name || a.siswaId}</p>
+          <p class="text-[11px] text-slate-400">${a.kelas || s.kelas || "-"} • NISN: ${a.siswaId}</p>
+        </td>
+        <td class="p-3.5">
+          <p class="font-semibold text-slate-700">${a.tempat || s.tempat || "-"}</p>
+          <p class="text-[11px] text-slate-400">Guru: ${a.guru || s.guru || "-"}</p>
+        </td>
         <td class="p-3.5">${renderAbsenBadgeWithTimeStatus(a)}</td>
-        <td class="p-3.5 text-slate-600 font-medium">${a.waktu}</td>
+        <td class="p-3.5 text-slate-600">${a.waktu || "-"}</td>
         <td class="p-3.5">${renderLocationCellHTML(a)}</td>
         <td class="p-3.5 pr-5 text-center">${renderPhotoCellHTML(attKey, a)}</td>
       </tr>`;
-    });
+    }).join("");
+
+    tbody.innerHTML = rowsHtml;
+    renderPaginationControls("adminAbsenPagination", "absen", totalItems, adminPageState.absen);
   }
 
   function renderAdminJurnalTab() {
     const tbody = document.getElementById("adminJurnalTabTable");
-    if (!tbody) return;
     const kelasFilter = document.getElementById("adminJurnalKelasFilter")?.value || "all";
     const keyword = (document.getElementById("adminJurnalSearch")?.value || "").toLowerCase();
+    const usersMap = {};
+    Object.values(dbCache.users).filter(u => u && u.role === "siswa").forEach(s => { usersMap[s.id] = s; });
 
-    const siswaMap = {};
-    Object.values(dbCache.users).filter(u => u && u.role === "siswa").forEach(s => { siswaMap[s.id] = s; });
-
-    const list = Object.values(dbCache.journals)
+    const allJurnals = Object.values(dbCache.journals)
       .filter(j => {
         if (!j) return false;
-        const s = siswaMap[j.siswaId] || {};
-        if (kelasFilter !== "all" && (s.kelas || "") !== kelasFilter) return false;
-        return (j.siswaName || s.name || "").toLowerCase().includes(keyword) || (j.kegiatan || "").toLowerCase().includes(keyword);
+        const s = usersMap[j.siswaId] || {};
+        const kls = j.kelas || s.kelas || "";
+        if (kelasFilter !== "all" && kls !== kelasFilter) return false;
+        if (!keyword) return true;
+        return (j.siswaName || s.name || "").toLowerCase().includes(keyword) ||
+          (j.kegiatan || "").toLowerCase().includes(keyword) ||
+          (j.tempat || s.tempat || "").toLowerCase().includes(keyword);
       })
-      .sort((a, b) => (b.tanggal || "").localeCompare(a.tanggal || ""));
+      .reverse();
 
-    tbody.innerHTML = "";
-    if (list.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-xs text-slate-400">Belum ada jurnal kegiatan.</td></tr>`;
+    const totalItems = allJurnals.length;
+    const totalPages = Math.max(1, Math.ceil(totalItems / ADMIN_PAGE_SIZE));
+    if (adminPageState.jurnal > totalPages) adminPageState.jurnal = totalPages;
+    const startIdx = (adminPageState.jurnal - 1) * ADMIN_PAGE_SIZE;
+    const pageJurnals = allJurnals.slice(startIdx, startIdx + ADMIN_PAGE_SIZE);
+
+    if (pageJurnals.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-slate-400">Belum ada catatan jurnal.</td></tr>`;
+      renderPaginationControls("adminJurnalPagination", "jurnal", 0, 1);
       return;
     }
 
-    list.forEach(j => {
-      const s = siswaMap[j.siswaId] || {};
+    const rowsHtml = pageJurnals.map(j => {
+      const s = usersMap[j.siswaId] || {};
       const badgeDudika = j.statusDudika === "Disetujui" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700";
-      const badgeGuru = j.statusGuru === "Disetujui" ? "bg-emerald-50 text-emerald-700" : j.statusGuru === "Revisi" ? "bg-rose-50 text-rose-700" : "bg-slate-100 text-slate-600";
+      const badgeGuru = j.statusGuru === "Disetujui" ? "bg-emerald-50 text-emerald-700" : (j.statusGuru === "Revisi" ? "bg-rose-50 text-rose-700" : "bg-slate-100 text-slate-600");
 
-      tbody.innerHTML += `<tr class="hover:bg-slate-50/80">
-        <td class="p-3.5 pl-5 font-bold whitespace-nowrap text-slate-700">${j.tanggal}</td>
-        <td class="p-3.5"><strong class="text-slate-800">${j.siswaName || s.name || "-"}</strong><br><span class="text-[11px] text-slate-400">${s.kelas || "-"}</span></td>
-        <td class="p-3.5 font-medium text-slate-600">${j.tempat || s.tempat || "-"}</td>
-        <td class="p-3.5"><p class="font-medium text-slate-800">${j.kegiatan}</p>${j.alat ? `<p class="text-[11px] text-slate-400">Alat: ${j.alat}</p>` : ""}</td>
+      return `<tr class="hover:bg-slate-50/80 transition">
+        <td class="p-3.5 pl-5 font-mono text-slate-500 whitespace-nowrap">${j.tanggal || "-"}</td>
+        <td class="p-3.5">
+          <p class="font-bold text-slate-800">${j.siswaName || s.name || j.siswaId}</p>
+          <p class="text-[11px] text-slate-400">${j.kelas || s.kelas || "-"}</p>
+        </td>
+        <td class="p-3.5 text-slate-600 font-medium">${j.tempat || s.tempat || "-"}</td>
+        <td class="p-3.5 max-w-xs">
+          <p class="font-medium text-slate-800">${j.kegiatan || "-"}</p>
+          ${j.alat ? `<p class="text-[11px] text-slate-400 mt-0.5">Alat: ${j.alat}</p>` : ""}
+        </td>
         <td class="p-3.5 text-center">${renderJurnalPhotoCellHTML(j)}</td>
-        <td class="p-3.5"><span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${badgeDudika}">${j.statusDudika}</span></td>
-        <td class="p-3.5"><span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${badgeGuru}">${j.statusGuru}</span></td>
-        <td class="p-3.5 pr-5 text-center whitespace-nowrap no-print">
-          <button onclick="openEditJurnalModal('${j.id}')" class="text-violet-600 hover:text-violet-800 p-1.5 rounded-lg transition" title="Edit Jurnal">
-            <i class="fa-solid fa-pen-to-square"></i>
-          </button>
-          <button onclick="deleteJurnalEntry('${j.id}')" class="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg transition" title="Hapus Jurnal">
-            <i class="fa-solid fa-trash-can"></i>
-          </button>
+        <td class="p-3.5"><span class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${badgeDudika}">${j.statusDudika}</span></td>
+        <td class="p-3.5"><span class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${badgeGuru}">${j.statusGuru}</span></td>
+        <td class="p-3.5 pr-5 text-center whitespace-nowrap space-x-1 no-print">
+          <button onclick="openEditJurnalModal('${j.id}')" class="bg-violet-600 hover:bg-violet-700 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg">Edit</button>
+          <button onclick="deleteJurnalEntry('${j.id}')" class="bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg">Hapus</button>
         </td>
       </tr>`;
-    });
+    }).join("");
+
+    tbody.innerHTML = rowsHtml;
+    renderPaginationControls("adminJurnalPagination", "jurnal", totalItems, adminPageState.jurnal);
   }
 
   // =========================================================================
@@ -4156,130 +4246,107 @@
   // =========================================================================
   function renderSiswa() {
     document.getElementById("dashboardSiswa").classList.remove("hidden");
-    const pimpinanNama = getPimpinanByTempat(currentUser.tempat);
 
-    document.getElementById("siswaInfo").innerHTML = `
-      <strong>NIS:</strong> ${currentUser.nis || "-"} &bull; 
-      <strong>NISN:</strong> ${currentUser.id} &bull; 
-      <strong>Kelas:</strong> ${currentUser.kelas || "-"} &bull; 
-      <strong>Tempat PKL:</strong> <span class="text-violet-700 font-bold">${currentUser.tempat || "-"}</span>
-      ${pimpinanNama ? `&bull; <strong>Pimpinan DUDIKA:</strong> <span class="text-amber-700 font-bold">${pimpinanNama}</span>` : ""}
-    `;
-    const tglInput = document.getElementById("jurnalTanggal");
-    if (!tglInput.value) {
-      tglInput.valueAsDate = new Date();
+    const jurnalTglInput = document.getElementById("jurnalTanggal");
+    if (jurnalTglInput && !jurnalTglInput.value) {
+      jurnalTglInput.value = getLocalIsoDate(new Date());
     }
 
-    const allUsers = Object.values(dbCache.users).filter(u => u && typeof u === "object");
-    const guruObj = allUsers.find(u => u.role === "guru" && u.name === currentUser.guru);
-    const dudikaObj = allUsers.find(u => u.role === "dudika" && u.tempat === currentUser.tempat);
+    const pimpinanText = getPimpinanByTempat(currentUser.tempat);
+    document.getElementById("siswaInfo").innerHTML = `
+      <span class="font-bold text-slate-800 text-sm">${currentUser.name}</span> • <strong>${currentUser.kelas || "-"}</strong> • Tempat PKL: <strong class="text-violet-700">${currentUser.tempat || "-"}</strong>
+      ${pimpinanText ? ` • Pimpinan: <strong>${pimpinanText}</strong>` : ""}
+    `;
 
-    const guruBadge = guruObj ? getStatusBadgeHTML("guru", guruObj.id) : '<span class="text-[10px] text-slate-400">(Offline)</span>';
-    const dudikaBadge = dudikaObj ? getStatusBadgeHTML("dudika", dudikaObj.id) : '<span class="text-[10px] text-slate-400">(Offline)</span>';
+    const allUsers = Object.values(dbCache.users).filter(Boolean);
+    const myGuruObj = allUsers.find(u => u.role === "guru" && u.name === currentUser.guru);
+    const myDudikaObj = allUsers.find(u => u.role === "dudika" && u.tempat === currentUser.tempat);
 
     document.getElementById("siswaPembimbingStatus").innerHTML = `
-      <span class="bg-slate-100 px-3 py-1 rounded-full flex items-center gap-1.5">
-        <strong>Guru:</strong> ${currentUser.guru || "-"} ${guruBadge}
-      </span>
-      <span class="bg-slate-100 px-3 py-1 rounded-full flex items-center gap-1.5">
-        <strong>DUDIKA:</strong> ${dudikaObj ? dudikaObj.name : (currentUser.tempat || "-")} ${dudikaBadge}
-      </span>
+      <div class="inline-flex items-center gap-2 bg-slate-50 border border-slate-200/80 px-3 py-1 rounded-full">
+        <span class="font-medium text-slate-600">Guru: <strong>${currentUser.guru || "-"}</strong></span>
+        ${myGuruObj ? getStatusBadgeHTML("guru", myGuruObj.id) : ""}
+      </div>
+      <div class="inline-flex items-center gap-2 bg-slate-50 border border-slate-200/80 px-3 py-1 rounded-full">
+        <span class="font-medium text-slate-600">DUDIKA: <strong>${myDudikaObj ? myDudikaObj.name : (currentUser.tempat || "-")}</strong></span>
+        ${myDudikaObj ? getStatusBadgeHTML("dudika", myDudikaObj.id) : ""}
+      </div>
     `;
 
     const myGrade = dbCache.grades[currentUser.id] || {};
     const nDudika = myGrade.dudika ?? "-";
     const nGuru = myGrade.guru ?? "-";
+    const nAkhir = (myGrade.dudika != null && myGrade.guru != null)
+      ? ((myGrade.dudika * 0.6) + (myGrade.guru * 0.4)).toFixed(1) : "-";
     document.getElementById("siswaNilaiDudika").textContent = nDudika;
     document.getElementById("siswaNilaiGuru").textContent = nGuru;
-    document.getElementById("siswaNilaiAkhir").textContent = (nDudika !== "-" && nGuru !== "-")
-      ? ((nDudika * 0.6) + (nGuru * 0.4)).toFixed(1)
-      : "Menunggu";
+    document.getElementById("siswaNilaiAkhir").textContent = nAkhir;
 
     const myReport = dbCache.reportsMeta[currentUser.id];
     const badgeEl = document.getElementById("siswaReportStatusBadge");
-    const uploadedBox = document.getElementById("siswaUploadedReportBox");
+    const boxEl = document.getElementById("siswaUploadedReportBox");
     if (myReport) {
-      badgeEl.innerHTML = `<span class="bg-emerald-50 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full border border-emerald-200">✓ Terunggah</span>`;
-      uploadedBox.classList.remove("hidden");
-      document.getElementById("uploadedReportTitle").textContent = `Judul: ${myReport.title}`;
-      document.getElementById("uploadedReportMeta").textContent = `File: ${myReport.fileName} (${myReport.fileSizeKB} KB) • ${myReport.uploadedAt}`;
+      badgeEl.innerHTML = `<span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Laporan Terunggah</span>`;
+      boxEl.classList.remove("hidden");
+      document.getElementById("uploadedReportTitle").textContent = `📄 ${myReport.title} (${myReport.fileName})`;
+      document.getElementById("uploadedReportMeta").textContent = `Ukuran: ${myReport.fileSizeKB} KB • Diunggah: ${myReport.uploadedAt}`;
     } else {
-      badgeEl.innerHTML = `<span class="bg-amber-50 text-amber-700 text-xs font-semibold px-3 py-1 rounded-full border border-amber-200">Belum Unggah PDF</span>`;
-      uploadedBox.classList.add("hidden");
+      badgeEl.innerHTML = `<span class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">Belum Mengunggah PDF</span>`;
+      boxEl.classList.add("hidden");
     }
 
-    const myAbsensi = Object.entries(dbCache.attendance)
-      .filter(([key, a]) => a && a.siswaId === currentUser.id)
-      .sort((a, b) => (b[1].tanggalIso || "").localeCompare(a[1].tanggalIso || ""));
-
-    const badgeAbsen = document.getElementById("badgeSiswaAbsenCount");
-    if (badgeAbsen) badgeAbsen.textContent = myAbsensi.length;
+    const myAtt = Object.entries(dbCache.attendance).filter(([, a]) => a && a.siswaId === currentUser.id).reverse();
+    const absenBadge = document.getElementById("badgeSiswaAbsenCount");
+    if (absenBadge) absenBadge.textContent = myAtt.length;
 
     const absenTbody = document.getElementById("siswaAbsensiTable");
-    absenTbody.innerHTML = myAbsensi.length
-      ? myAbsensi.map(([attKey, a], idx) => {
-          return `<tr class="hover:bg-slate-50/80">
-            <td class="p-3.5 pl-5 font-semibold text-slate-400">${idx + 1}</td>
-            <td class="p-3.5">${renderAbsenBadgeWithTimeStatus(a)}</td>
-            <td class="p-3.5 font-medium text-slate-700">${a.waktu}</td>
-            <td class="p-3.5">${renderLocationCellHTML(a)}</td>
-            <td class="p-3.5 pr-5 text-center">${renderPhotoCellHTML(attKey, a)}</td>
-          </tr>`;
-        }).join("")
-      : `<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada riwayat absensi.</td></tr>`;
+    absenTbody.innerHTML = myAtt.length ? myAtt.map(([attKey, a], idx) => `
+      <tr class="hover:bg-slate-50/80">
+        <td class="p-3.5 pl-5 font-mono text-slate-400">${idx + 1}</td>
+        <td class="p-3.5">${renderAbsenBadgeWithTimeStatus(a)}</td>
+        <td class="p-3.5 font-medium text-slate-700">${a.waktu || "-"}</td>
+        <td class="p-3.5">${renderLocationCellHTML(a)}</td>
+        <td class="p-3.5 pr-5 text-center">${renderPhotoCellHTML(attKey, a)}</td>
+      </tr>
+    `).join("") : `<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada riwayat absensi.</td></tr>`;
 
-    const myJournals = Object.values(dbCache.journals)
-      .filter(j => j && j.siswaId === currentUser.id)
-      .sort((a, b) => (b.tanggal || "").localeCompare(a.tanggal || ""));
-
-    const badgeJurnal = document.getElementById("badgeSiswaJurnalCount");
-    if (badgeJurnal) badgeJurnal.textContent = myJournals.length;
+    const myJurnals = Object.values(dbCache.journals).filter(j => j && j.siswaId === currentUser.id).reverse();
+    const jurnalBadge = document.getElementById("badgeSiswaJurnalCount");
+    if (jurnalBadge) jurnalBadge.textContent = myJurnals.length;
 
     const tbody = document.getElementById("siswaJurnalTable");
-    tbody.innerHTML = "";
-    if (myJournals.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">Belum ada jurnal kegiatan.</td></tr>`;
-    }
-    myJournals.forEach(j => {
+    tbody.innerHTML = myJurnals.length ? myJurnals.map(j => {
       const badgeDudika = j.statusDudika === "Disetujui" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700";
-      const badgeGuru = j.statusGuru === "Disetujui" ? "bg-emerald-50 text-emerald-700" : j.statusGuru === "Revisi" ? "bg-rose-50 text-rose-700" : "bg-slate-100 text-slate-600";
-      tbody.innerHTML += `<tr class="hover:bg-slate-50/80">
-        <td class="p-3.5 pl-5 font-bold whitespace-nowrap text-slate-700">${j.tanggal}</td>
-        <td class="p-3.5"><p class="font-medium text-slate-800">${j.kegiatan}</p>${j.alat ? `<p class="text-[11px] text-slate-400">Alat: ${j.alat}</p>` : ""}</td>
+      const badgeGuru = j.statusGuru === "Disetujui" ? "bg-emerald-50 text-emerald-700" : (j.statusGuru === "Revisi" ? "bg-rose-50 text-rose-700" : "bg-slate-100 text-slate-600");
+      return `<tr class="hover:bg-slate-50/80">
+        <td class="p-3.5 pl-5 font-mono text-slate-500 whitespace-nowrap">${j.tanggal}</td>
+        <td class="p-3.5 font-medium text-slate-800">${j.kegiatan} ${j.alat ? `<span class="text-slate-400 text-[11px]">(${j.alat})</span>` : ""}</td>
         <td class="p-3.5 text-center">${renderJurnalPhotoCellHTML(j)}</td>
-        <td class="p-3.5"><span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${badgeDudika}">${j.statusDudika}</span></td>
-        <td class="p-3.5"><span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${badgeGuru}">${j.statusGuru}</span></td>
-        <td class="p-3.5 text-slate-500">${j.catatan || "-"}</td>
-        <td class="p-3.5 pr-5 text-center whitespace-nowrap no-print">
-          <button onclick="openEditJurnalModal('${j.id}')" class="text-violet-600 hover:text-violet-800 p-1.5 rounded-lg transition" title="Edit Jurnal">
-            <i class="fa-solid fa-pen-to-square"></i>
-          </button>
-          <button onclick="deleteJurnalEntry('${j.id}')" class="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg transition" title="Hapus Jurnal">
-            <i class="fa-solid fa-trash-can"></i>
-          </button>
+        <td class="p-3.5"><span class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${badgeDudika}">${j.statusDudika}</span></td>
+        <td class="p-3.5"><span class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${badgeGuru}">${j.statusGuru}</span></td>
+        <td class="p-3.5 text-slate-400 italic">${j.catatan || "-"}</td>
+        <td class="p-3.5 pr-5 text-center whitespace-nowrap space-x-1 no-print">
+          <button onclick="openEditJurnalModal('${j.id}')" class="bg-violet-600 hover:bg-violet-700 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg">Edit</button>
+          <button onclick="deleteJurnalEntry('${j.id}')" class="bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg">Hapus</button>
         </td>
       </tr>`;
-    });
+    }).join("") : `<tr><td colspan="7" class="p-6 text-center text-slate-400">Belum ada jurnal harian.</td></tr>`;
   }
 
   async function submitJurnal(e) {
     e.preventDefault();
-    const id = "j_" + Date.now();
-    const tanggalVal = document.getElementById("jurnalTanggal").value;
-    if (!tanggalVal) {
-      showPopupAlert("Tanggal Wajib Dipilih", "Silakan pilih tanggal kegiatan jurnal terlebih dahulu.", "error");
-      return;
-    }
-
     const btn = document.getElementById("btnSubmitJurnal");
     btn.disabled = true;
-    btn.textContent = "Menyimpan...";
+    btn.textContent = "Mengirim...";
 
     try {
+      const id = "jrn_" + Date.now();
+      const tanggalVal = document.getElementById("jurnalTanggal").value || getLocalIsoDate(new Date());
       const payload = {
         id,
         siswaId: currentUser.id,
         siswaName: currentUser.name,
+        kelas: currentUser.kelas || "-",
         tempat: currentUser.tempat || "-",
         guru: currentUser.guru || "-",
         tanggal: tanggalVal,
@@ -4291,10 +4358,10 @@
         catatan: ""
       };
       await dbPut(`journals/${id}`, payload);
-      document.getElementById("jurnalKegiatan").value = "";
-      document.getElementById("jurnalAlat").value = "";
+      e.target.reset();
+      document.getElementById("jurnalTanggal").value = getLocalIsoDate(new Date());
       clearJurnalPhoto();
-      showPopupAlert("Jurnal Tersimpan", `Jurnal tanggal ${tanggalVal} berhasil dikirim.`, "success");
+      showPopupAlert("Jurnal Terkirim", "Jurnal harian Anda telah berhasil dikirim.", "success");
       await syncAll(true);
     } finally {
       btn.disabled = false;
@@ -4309,185 +4376,163 @@
     document.getElementById("dashboardGuru").classList.remove("hidden");
 
     const siswaBimbingan = Object.values(dbCache.users).filter(u => u && u.role === "siswa" && u.guru === currentUser.name);
-    const bimbinganIds = new Set(siswaBimbingan.map(s => s.id));
+    const totalSiswa = siswaBimbingan.length;
+    const onlineSiswa = siswaBimbingan.filter(s => isUserOnline("siswa", s.id)).length;
+    const pdfUploadedCount = siswaBimbingan.filter(s => !!dbCache.reportsMeta[s.id]).length;
+    const gradedGuruCount = siswaBimbingan.filter(s => dbCache.grades[s.id] && dbCache.grades[s.id].guru != null).length;
 
     const badgeGuru = document.getElementById("badgeGuruCount");
-    if (badgeGuru) badgeGuru.textContent = siswaBimbingan.length;
+    if (badgeGuru) badgeGuru.textContent = totalSiswa;
 
-    const onlineCount = siswaBimbingan.filter(s => isUserOnline("siswa", s.id)).length;
-    const pdfCount = siswaBimbingan.filter(s => !!dbCache.reportsMeta[s.id]).length;
-    const gradedCount = siswaBimbingan.filter(s => {
-      const g = dbCache.grades[s.id];
-      return g && g.guru != null;
-    }).length;
-
-    document.getElementById("guruStatTotalSiswa").textContent = siswaBimbingan.length;
-    document.getElementById("guruStatOnlineSiswa").textContent = onlineCount;
-    document.getElementById("guruStatPdfCount").textContent = pdfCount;
-    document.getElementById("guruStatPdfSub").textContent = `Dari ${siswaBimbingan.length} siswa`;
-    document.getElementById("guruStatGradedCount").textContent = gradedCount;
-    document.getElementById("guruStatGradedSub").textContent = `Dari ${siswaBimbingan.length} siswa`;
+    document.getElementById("guruStatTotalSiswa").textContent = totalSiswa;
+    document.getElementById("guruStatOnlineSiswa").textContent = onlineSiswa;
+    document.getElementById("guruStatPdfCount").textContent = pdfUploadedCount;
+    document.getElementById("guruStatPdfSub").textContent = `Dari ${totalSiswa} siswa`;
+    document.getElementById("guruStatGradedCount").textContent = gradedGuruCount;
+    document.getElementById("guruStatGradedSub").textContent = `Dari ${totalSiswa} siswa`;
 
     const sel = document.getElementById("guruSelectSiswa");
     const prevSel = sel.value;
-    sel.innerHTML = siswaBimbingan.map(s => `<option value="${s.id}">${s.name} (${s.kelas} - ${s.tempat})</option>`).join("");
-    if (prevSel) sel.value = prevSel;
+    sel.innerHTML = siswaBimbingan.map(s => `<option value="${s.id}">${s.name} (${s.kelas}) - ${s.tempat}</option>`).join("");
+    if (prevSel && siswaBimbingan.some(s => s.id === prevSel)) sel.value = prevSel;
 
     const absenSel = document.getElementById("guruFilterAbsenSiswa");
-    const prevAbsenSel = absenSel.value;
-    absenSel.innerHTML = `<option value="all">Semua Siswa Bimbingan (${siswaBimbingan.length})</option>` +
-      siswaBimbingan.map(s => `<option value="${s.id}">${s.name} (${s.kelas})</option>`).join("");
-    if (prevAbsenSel) absenSel.value = prevAbsenSel;
+    if (absenSel) {
+      const prevAbsen = absenSel.value || "all";
+      absenSel.innerHTML = `<option value="all">Semua Siswa Bimbingan (${totalSiswa})</option>` +
+        siswaBimbingan.map(s => `<option value="${s.id}">${s.name} (${s.kelas})</option>`).join("");
+      absenSel.value = prevAbsen;
+    }
 
     renderGuruSiswaTable();
     renderGuruAbsensi();
 
-    const jList = Object.values(dbCache.journals)
-      .filter(j => j && (bimbinganIds.has(j.siswaId) || j.guru === currentUser.name))
-      .sort((a, b) => (b.tanggal || "").localeCompare(a.tanggal || ""));
-
+    const siswaIds = new Set(siswaBimbingan.map(s => s.id));
+    const jurnals = Object.values(dbCache.journals).filter(j => j && (siswaIds.has(j.siswaId) || j.guru === currentUser.name)).reverse();
     const tbody = document.getElementById("guruJurnalTable");
-    tbody.innerHTML = "";
-    if (jList.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">Belum ada jurnal siswa bimbingan.</td></tr>`;
-    }
-    jList.forEach(j => {
+    tbody.innerHTML = jurnals.length ? jurnals.map(j => {
       const badgeDudika = j.statusDudika === "Disetujui" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700";
-      const badgeGuru = j.statusGuru === "Disetujui" ? "bg-emerald-50 text-emerald-700" : j.statusGuru === "Revisi" ? "bg-rose-50 text-rose-700" : "bg-slate-100 text-slate-600";
-      tbody.innerHTML += `<tr class="hover:bg-slate-50/80">
-        <td class="p-3.5 pl-5"><strong class="text-slate-800">${j.siswaName}</strong><br><span class="text-[11px] text-slate-400">${j.tempat}</span></td>
-        <td class="p-3.5 whitespace-nowrap font-semibold text-slate-600">${j.tanggal}</td>
-        <td class="p-3.5"><p class="font-medium text-slate-800">${j.kegiatan}</p><span class="text-[11px] text-slate-400">${j.catatan ? "Catatan: " + j.catatan : ""}</span></td>
+      const badgeGuru = j.statusGuru === "Disetujui" ? "bg-emerald-50 text-emerald-700" : (j.statusGuru === "Revisi" ? "bg-rose-50 text-rose-700" : "bg-slate-100 text-slate-600");
+      return `<tr class="hover:bg-slate-50/80">
+        <td class="p-3.5 pl-5 font-bold text-slate-800">${j.siswaName} <span class="text-slate-400 font-normal">(${j.tempat})</span></td>
+        <td class="p-3.5 font-mono text-slate-500 whitespace-nowrap">${j.tanggal}</td>
+        <td class="p-3.5 font-medium text-slate-700">${j.kegiatan}</td>
         <td class="p-3.5 text-center">${renderJurnalPhotoCellHTML(j)}</td>
-        <td class="p-3.5"><span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${badgeDudika}">${j.statusDudika}</span></td>
-        <td class="p-3.5"><span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${badgeGuru}">${j.statusGuru}</span></td>
-        <td class="p-3.5 pr-5 whitespace-nowrap space-x-1">
-          <button onclick="verifikasiGuru('${j.id}', 'Disetujui')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-semibold">Setujui</button>
-          <button onclick="verifikasiGuru('${j.id}', 'Revisi')" class="bg-rose-600 hover:bg-rose-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-semibold">Revisi</button>
+        <td class="p-3.5"><span class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${badgeDudika}">${j.statusDudika}</span></td>
+        <td class="p-3.5"><span class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${badgeGuru}">${j.statusGuru}</span></td>
+        <td class="p-3.5 pr-5 space-x-1 whitespace-nowrap">
+          <button onclick="verifikasiGuru('${j.id}', 'Disetujui')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg">Setujui</button>
+          <button onclick="verifikasiGuru('${j.id}', 'Revisi')" class="bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg">Revisi</button>
         </td>
       </tr>`;
-    });
+    }).join("") : `<tr><td colspan="7" class="p-6 text-center text-slate-400">Belum ada jurnal siswa bimbingan.</td></tr>`;
   }
 
   function renderGuruSiswaTable() {
-    if (!currentUser || currentUser.role !== "guru") return;
-    const siswaBimbingan = Object.values(dbCache.users).filter(u => u && u.role === "siswa" && u.guru === currentUser.name);
-    const attendances = Object.values(dbCache.attendance);
     const keyword = (document.getElementById("guruSiswaSearch")?.value || "").toLowerCase();
     const sortBy = document.getElementById("guruSiswaSort")?.value || "name_asc";
+    const attendances = Object.values(dbCache.attendance);
+    const siswaBimbingan = Object.values(dbCache.users).filter(u => u && u.role === "siswa" && u.guru === currentUser.name);
 
     const filtered = siswaBimbingan
-      .filter(s =>
-        (s.name || "").toLowerCase().includes(keyword) ||
-        (s.kelas || "").toLowerCase().includes(keyword) ||
-        (s.tempat || "").toLowerCase().includes(keyword)
-      )
-      .map(s => {
-        const g = dbCache.grades[s.id] || {};
-        const hadirCount = attendances.filter(a => a && a.siswaId === s.id && a.tipe === "Masuk").length;
-        const nGuru = g.guru != null ? Number(g.guru) : -1;
-        const onlineFlag = isUserOnline("siswa", s.id) ? 1 : 0;
-        return { s, g, hadirCount, nGuru, onlineFlag };
+      .filter(s => {
+        return (s.name || "").toLowerCase().includes(keyword) ||
+          (s.kelas || "").toLowerCase().includes(keyword) ||
+          (s.tempat || "").toLowerCase().includes(keyword);
       })
       .sort((a, b) => {
-        if (sortBy === "name_asc") return (a.s.name || "").localeCompare(b.s.name || "");
-        if (sortBy === "name_desc") return (b.s.name || "").localeCompare(a.s.name || "");
-        if (sortBy === "kelas_asc") return (a.s.kelas || "").localeCompare(b.s.kelas || "");
-        if (sortBy === "tempat_asc") return (a.s.tempat || "").localeCompare(b.s.tempat || "");
-        if (sortBy === "online_desc") return (b.onlineFlag - a.onlineFlag);
-        if (sortBy === "nilai_guru_desc") return b.nGuru - a.nGuru;
+        if (sortBy === "name_asc") return (a.name || "").localeCompare(b.name || "");
+        if (sortBy === "name_desc") return (b.name || "").localeCompare(a.name || "");
+        if (sortBy === "kelas_asc") return (a.kelas || "").localeCompare(b.kelas || "");
+        if (sortBy === "tempat_asc") return (a.tempat || "").localeCompare(b.tempat || "");
+        if (sortBy === "online_desc") return (isUserOnline("siswa", b.id) ? 1 : 0) - (isUserOnline("siswa", a.id) ? 1 : 0);
+        if (sortBy === "nilai_guru_desc") return ((dbCache.grades[b.id]?.guru) ?? -1) - ((dbCache.grades[a.id]?.guru) ?? -1);
         return 0;
       });
 
-    document.getElementById("guruFilteredInfo").textContent = `${filtered.length} Siswa`;
+    document.getElementById("guruFilteredInfo").textContent = filtered.length;
+    const listTable = document.getElementById("guruSiswaListTable");
+    listTable.innerHTML = filtered.length ? filtered.map(s => {
+      const rep = dbCache.reportsMeta[s.id];
+      const g = dbCache.grades[s.id] || {};
+      const hadirCount = attendances.filter(a => a && a.siswaId === s.id && a.tipe === "Masuk").length;
+      const pimpinanText = getPimpinanByTempat(s.tempat);
+      const safeTempat = (s.tempat || "").replace(/'/g, "");
+      const safePimp = (pimpinanText || "").replace(/'/g, "");
 
-    const listTbody = document.getElementById("guruSiswaListTable");
-    listTbody.innerHTML = filtered.length
-      ? filtered.map(({ s, g, hadirCount }) => {
-          const rep = dbCache.reportsMeta[s.id];
-          const pimpinanNama = getPimpinanByTempat(s.tempat);
-          const safeTempat = (s.tempat || "").replace(/'/g, "\\'");
-          const safePimp = (pimpinanNama || "").replace(/'/g, "\\'");
-          return `<tr class="hover:bg-slate-50/80 transition">
-            <td class="py-3.5 pl-5 pr-3">
-              <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-full bg-violet-100 text-violet-700 font-extrabold text-xs flex items-center justify-center shrink-0">
-                  ${getInitials(s.name)}
-                </div>
-                <div>
-                  <p class="font-bold text-slate-800">${s.name}</p>
-                  <div class="flex items-center gap-1.5 mt-0.5">
-                    <span class="text-[11px] text-slate-400 font-mono">${s.id}</span>
-                    ${getStatusBadgeHTML("siswa", s.id)}
-                  </div>
-                </div>
-              </div>
-            </td>
-            <td class="py-3.5 px-3 font-semibold text-slate-600">${s.kelas || "-"}</td>
-            <td class="py-3.5 px-3">
-              <p class="font-semibold text-slate-700">${s.tempat || "-"}</p>
-              <div class="flex items-center gap-1.5 mt-0.5">
-                <span class="text-[11px] text-amber-700 font-medium">Pimp: ${pimpinanNama || "Belum diisi"}</span>
-                <button type="button" onclick="guruEditPimpinanDudika('${safeTempat}', '${safePimp}')" class="text-[10px] font-bold text-violet-700 hover:underline">
-                  ✏ Input/Edit
-                </button>
-              </div>
-            </td>
-            <td class="py-3.5 px-3">${renderAttendanceProgressHTML(hadirCount)}</td>
-            <td class="py-3.5 px-3 text-center">
-              ${rep ? `<button onclick="downloadStudentPDF('${s.id}')" class="bg-violet-50 hover:bg-violet-100 text-violet-700 text-[11px] font-bold px-2.5 py-1 rounded-lg">📄 Unduh</button>` : '<span class="text-slate-300">-</span>'}
-            </td>
-            <td class="py-3.5 px-3 text-center">${renderGradePillHTML(g.dudika ?? "-")}</td>
-            <td class="py-3.5 pr-5 px-3 text-center">${renderGradePillHTML(g.guru ?? "-")}</td>
-          </tr>`;
-        }).join("")
-      : `<tr><td colspan="7" class="p-6 text-center text-slate-400">Tidak ada data siswa bimbingan.</td></tr>`;
+      const pdfBtn = rep
+        ? `<button onclick="downloadStudentPDF('${s.id}')" class="bg-violet-50 hover:bg-violet-100 text-violet-700 font-bold text-[11px] px-2.5 py-1 rounded-lg">📄 Unduh</button>`
+        : `<span class="text-slate-300">-</span>`;
+      return `<tr class="hover:bg-slate-50/80 transition">
+        <td class="py-3.5 pl-5 pr-3">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-violet-100 text-violet-700 font-extrabold text-[11px] flex items-center justify-center shrink-0">
+              ${getInitials(s.name)}
+            </div>
+            <div>
+              <p class="font-bold text-slate-800">${s.name}</p>
+              <div class="mt-0.5">${getStatusBadgeHTML("siswa", s.id)}</div>
+            </div>
+          </div>
+        </td>
+        <td class="py-3.5 px-3 font-semibold text-slate-600">${s.kelas}</td>
+        <td class="py-3.5 px-3">
+          <p class="font-bold text-slate-700">${s.tempat || "-"}</p>
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <span class="text-[11px] text-slate-400">Pimpinan: <strong>${pimpinanText || "-"}</strong></span>
+            ${s.tempat ? `<button type="button" onclick="guruEditPimpinanDudika('${safeTempat}', '${safePimp}')" class="text-[10px] font-bold text-violet-700 hover:underline">✎ Edit</button>` : ""}
+          </div>
+        </td>
+        <td class="py-3.5 px-3">${renderAttendanceProgressHTML(hadirCount)}</td>
+        <td class="py-3.5 px-3 text-center">${pdfBtn}</td>
+        <td class="py-3.5 px-3 text-center">${renderGradePillHTML(g.dudika ?? "-")}</td>
+        <td class="py-3.5 pr-5 px-3 text-center">${renderGradePillHTML(g.guru ?? "-")}</td>
+      </tr>`;
+    }).join("") : `<tr><td colspan="7" class="p-6 text-center text-slate-400">Tidak ada siswa bimbingan.</td></tr>`;
   }
 
   function renderGuruAbsensi() {
+    const tbody = document.getElementById("guruAbsensiTable");
+    const filterSiswa = document.getElementById("guruFilterAbsenSiswa")?.value || "all";
     const siswaBimbingan = Object.values(dbCache.users).filter(u => u && u.role === "siswa" && u.guru === currentUser.name);
     const siswaMap = {};
     siswaBimbingan.forEach(s => { siswaMap[s.id] = s; });
 
-    const filterVal = document.getElementById("guruFilterAbsenSiswa")?.value || "all";
-    const absenList = Object.entries(dbCache.attendance)
-      .filter(([attKey, a]) => {
+    const attList = Object.entries(dbCache.attendance)
+      .filter(([, a]) => {
         if (!a || !siswaMap[a.siswaId]) return false;
-        if (filterVal !== "all" && a.siswaId !== filterVal) return false;
+        if (filterSiswa !== "all" && a.siswaId !== filterSiswa) return false;
         return true;
       })
-      .sort((a, b) => (b[1].tanggalIso || "").localeCompare(a[1].tanggalIso || ""));
+      .reverse();
 
-    const tbody = document.getElementById("guruAbsensiTable");
-    tbody.innerHTML = "";
-    if (absenList.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada data absensi.</td></tr>`;
-      return;
-    }
-    absenList.forEach(([attKey, a]) => {
+    tbody.innerHTML = attList.length ? attList.map(([attKey, a]) => {
       const s = siswaMap[a.siswaId] || {};
-      tbody.innerHTML += `<tr class="hover:bg-slate-50/80">
-        <td class="p-3.5 pl-5"><strong class="text-slate-800">${a.nama || s.name || "-"}</strong><br><span class="text-[11px] text-slate-400">${a.kelas || s.kelas || "-"}</span></td>
-        <td class="p-3.5 font-medium text-slate-600">${a.tempat || s.tempat || "-"}</td>
+      return `<tr class="hover:bg-slate-50/80">
+        <td class="p-3.5 pl-5">
+          <p class="font-bold text-slate-800">${a.nama || s.name}</p>
+          <p class="text-[11px] text-slate-400">${a.kelas || s.kelas || "-"}</p>
+        </td>
+        <td class="p-3.5 text-slate-600 font-medium">${a.tempat || s.tempat || "-"}</td>
         <td class="p-3.5">${renderAbsenBadgeWithTimeStatus(a)}</td>
-        <td class="p-3.5 text-slate-600">${a.waktu}</td>
+        <td class="p-3.5 text-slate-600">${a.waktu || "-"}</td>
         <td class="p-3.5">${renderLocationCellHTML(a)}</td>
         <td class="p-3.5 pr-5 text-center">${renderPhotoCellHTML(attKey, a)}</td>
       </tr>`;
-    });
+    }).join("") : `<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada data absensi siswa bimbingan.</td></tr>`;
   }
 
   async function verifikasiGuru(jId, status) {
     const j = dbCache.journals[jId];
     if (!j) return;
     const catatan = await showPopupPrompt(j.catatan || "", {
-      title: `Status Jurnal: ${status}`,
-      desc: "Catatan umpan balik untuk siswa (opsional):",
+      title: `Catatan Guru (${status})`,
+      desc: "Tambahkan catatan umpan balik (opsional):",
       okLabel: "Simpan Validasi"
     });
     if (catatan === null) return;
     j.statusGuru = status;
-    j.catatan = catatan.trim();
+    j.catatan = catatan;
     await dbPut(`journals/${jId}`, j);
     await syncAll(true);
   }
@@ -4495,167 +4540,149 @@
   async function submitNilaiGuru(e) {
     e.preventDefault();
     const siswaId = document.getElementById("guruSelectSiswa").value;
+    const nilai = Number(document.getElementById("guruInputNilai").value);
     const existing = dbCache.grades[siswaId] || {};
-    existing.guru = Number(document.getElementById("guruInputNilai").value);
-    await dbPut(`grades/${siswaId}`, existing);
-    showPopupAlert("Nilai Guru Tersimpan", "Nilai laporan akhir & bimbingan berhasil disimpan.", "success");
+    await dbPut(`grades/${siswaId}`, { ...existing, guru: nilai });
+    showPopupAlert("Nilai Guru Tersimpan", `Nilai (${nilai}) telah berhasil disimpan.`, "success");
     await syncAll(true);
   }
 
   // =========================================================================
-  // RENDER PEMBIMBING DUDIKA
+  // RENDER DUDIKA
   // =========================================================================
   function renderDudika() {
     document.getElementById("dashboardDudika").classList.remove("hidden");
 
-    const pimpinanSaatIni = currentUser.pimpinan || getPimpinanByTempat(currentUser.tempat) || "";
-    document.getElementById("dudikaPimpinanBanner").textContent = pimpinanSaatIni
-      ? `Pimpinan DUDIKA Tercatat: ${pimpinanSaatIni}`
-      : "Pimpinan DUDIKA belum diisi. Silakan lengkapi nama pimpinan di form bawah.";
+    const currentPimpinan = getPimpinanByTempat(currentUser.tempat) || currentUser.pimpinan || "";
+    const bannerEl = document.getElementById("dudikaPimpinanBanner");
+    if (bannerEl) {
+      bannerEl.textContent = currentPimpinan
+        ? `Instansi: ${currentUser.tempat || "-"} • Pimpinan DUDIKA: ${currentPimpinan}`
+        : `Instansi: ${currentUser.tempat || "-"} • (Nama Pimpinan DUDIKA belum diisi)`;
+    }
 
     const inpPimpinan = document.getElementById("dudikaInputPimpinan");
     const inpPembimbing = document.getElementById("dudikaInputPembimbing");
     const inpJabatan = document.getElementById("dudikaInputJabatan");
-    if (document.activeElement !== inpPimpinan) inpPimpinan.value = pimpinanSaatIni;
-    if (document.activeElement !== inpPembimbing) inpPembimbing.value = currentUser.name || "";
-    if (document.activeElement !== inpJabatan) inpJabatan.value = currentUser.jabatan || "";
+    if (inpPimpinan && document.activeElement !== inpPimpinan) inpPimpinan.value = currentPimpinan;
+    if (inpPembimbing && document.activeElement !== inpPembimbing) inpPembimbing.value = currentUser.name || "";
+    if (inpJabatan && document.activeElement !== inpJabatan) inpJabatan.value = currentUser.jabatan || "";
 
-    const siswaTempat = Object.values(dbCache.users).filter(u => u && u.role === "siswa" && u.tempat === currentUser.tempat);
+    const siswaInstansi = Object.values(dbCache.users).filter(u => u && u.role === "siswa" && u.tempat === currentUser.tempat);
+    const totalSiswa = siswaInstansi.length;
+    const onlineSiswa = siswaInstansi.filter(s => isUserOnline("siswa", s.id)).length;
+    const pdfUploadedCount = siswaInstansi.filter(s => !!dbCache.reportsMeta[s.id]).length;
+    const gradedDudikaCount = siswaInstansi.filter(s => dbCache.grades[s.id] && dbCache.grades[s.id].dudika != null).length;
+
     const badgeDudika = document.getElementById("badgeDudikaCount");
-    if (badgeDudika) badgeDudika.textContent = siswaTempat.length;
+    if (badgeDudika) badgeDudika.textContent = totalSiswa;
 
-    const onlineCount = siswaTempat.filter(s => isUserOnline("siswa", s.id)).length;
-    const pdfCount = siswaTempat.filter(s => !!dbCache.reportsMeta[s.id]).length;
-    const gradedCount = siswaTempat.filter(s => {
-      const g = dbCache.grades[s.id];
-      return g && g.dudika != null;
-    }).length;
-
-    document.getElementById("dudikaStatTotalSiswa").textContent = siswaTempat.length;
-    document.getElementById("dudikaStatOnlineSiswa").textContent = onlineCount;
-    document.getElementById("dudikaStatPdfCount").textContent = pdfCount;
-    document.getElementById("dudikaStatPdfSub").textContent = `Dari ${siswaTempat.length} siswa`;
-    document.getElementById("dudikaStatGradedCount").textContent = gradedCount;
-    document.getElementById("dudikaStatGradedSub").textContent = `Dari ${siswaTempat.length} siswa`;
+    document.getElementById("dudikaStatTotalSiswa").textContent = totalSiswa;
+    document.getElementById("dudikaStatOnlineSiswa").textContent = onlineSiswa;
+    document.getElementById("dudikaStatPdfCount").textContent = pdfUploadedCount;
+    document.getElementById("dudikaStatPdfSub").textContent = `Dari ${totalSiswa} siswa`;
+    document.getElementById("dudikaStatGradedCount").textContent = gradedDudikaCount;
+    document.getElementById("dudikaStatGradedSub").textContent = `Dari ${totalSiswa} siswa`;
 
     const sel = document.getElementById("dudikaSelectSiswa");
     const prevSel = sel.value;
-    sel.innerHTML = siswaTempat.map(s => `<option value="${s.id}">${s.name} (${s.kelas})</option>`).join("");
-    if (prevSel) sel.value = prevSel;
+    sel.innerHTML = siswaInstansi.map(s => `<option value="${s.id}">${s.name} (${s.kelas})</option>`).join("");
+    if (prevSel && siswaInstansi.some(s => s.id === prevSel)) sel.value = prevSel;
 
     renderDudikaSiswaTable();
+    renderDudikaAbsensi();
 
-    const siswaIds = new Set(siswaTempat.map(s => s.id));
-    const siswaMap = {};
-    siswaTempat.forEach(s => { siswaMap[s.id] = s; });
-
-    const absenList = Object.entries(dbCache.attendance)
-      .filter(([attKey, a]) => a && (siswaIds.has(a.siswaId) || a.tempat === currentUser.tempat))
-      .sort((a, b) => (b[1].tanggalIso || "").localeCompare(a[1].tanggalIso || ""));
-
-    const absenTbody = document.getElementById("dudikaAbsensiTable");
-    absenTbody.innerHTML = absenList.length
-      ? absenList.map(([attKey, a]) => {
-          const s = siswaMap[a.siswaId] || {};
-          return `<tr class="hover:bg-slate-50/80">
-            <td class="p-3.5 pl-5"><strong class="text-slate-800">${a.nama || s.name || "-"}</strong><br><span class="text-[11px] text-slate-400">${a.kelas || s.kelas || "-"}</span></td>
-            <td class="p-3.5">${renderAbsenBadgeWithTimeStatus(a)}</td>
-            <td class="p-3.5 text-slate-600">${a.waktu}</td>
-            <td class="p-3.5">${renderLocationCellHTML(a)}</td>
-            <td class="p-3.5 pr-5 text-center">${renderPhotoCellHTML(attKey, a)}</td>
-          </tr>`;
-        }).join("")
-      : `<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada data absensi.</td></tr>`;
-
-    const jList = Object.values(dbCache.journals)
-      .filter(j => j && (j.tempat === currentUser.tempat || siswaIds.has(j.siswaId)))
-      .sort((a, b) => (b.tanggal || "").localeCompare(a.tanggal || ""));
-
+    const siswaIds = new Set(siswaInstansi.map(s => s.id));
+    const jurnals = Object.values(dbCache.journals).filter(j => j && (j.tempat === currentUser.tempat || siswaIds.has(j.siswaId))).reverse();
     const tbody = document.getElementById("dudikaJurnalTable");
-    tbody.innerHTML = "";
-    if (jList.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada jurnal dari siswa.</td></tr>`;
-    }
-    jList.forEach(j => {
-      const s = siswaMap[j.siswaId] || {};
+    tbody.innerHTML = jurnals.length ? jurnals.map(j => {
       const isOk = j.statusDudika === "Disetujui";
-      tbody.innerHTML += `<tr class="hover:bg-slate-50/80">
+      return `<tr class="hover:bg-slate-50/80">
         <td class="p-3.5 pl-5 font-bold text-slate-800">${j.siswaName}</td>
-        <td class="p-3.5 text-slate-500">${s.kelas || "-"}</td>
-        <td class="p-3.5 whitespace-nowrap font-semibold text-slate-600">${j.tanggal}</td>
-        <td class="p-3.5"><p class="font-medium text-slate-800">${j.kegiatan}</p>${j.alat ? `<p class="text-[11px] text-slate-400">Alat: ${j.alat}</p>` : ""}</td>
+        <td class="p-3.5 text-slate-600">${j.kelas || "-"}</td>
+        <td class="p-3.5 font-mono text-slate-500 whitespace-nowrap">${j.tanggal}</td>
+        <td class="p-3.5 font-medium text-slate-700">${j.kegiatan} ${j.alat ? `(${j.alat})` : ""}</td>
         <td class="p-3.5 text-center">${renderJurnalPhotoCellHTML(j)}</td>
-        <td class="p-3.5 pr-5 whitespace-nowrap">
-          ${isOk
-            ? '<span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold text-[11px]">✓ Sudah Diparaf</span>'
-            : `<button onclick="parafDudika('${j.id}')" class="bg-amber-500 hover:bg-amber-600 text-white px-3 py-1 rounded-lg text-[11px] font-bold">Paraf Setujui</button>`
-          }
+        <td class="p-3.5 pr-5">
+          ${isOk ? `<span class="px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-50 text-emerald-700">✓ Diparaf</span>`
+            : `<button onclick="parafDudika('${j.id}')" class="bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold px-3 py-1 rounded-lg">Paraf Setuju</button>`}
         </td>
       </tr>`;
-    });
+    }).join("") : `<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada jurnal siswa di instansi ini.</td></tr>`;
   }
 
   function renderDudikaSiswaTable() {
-    if (!currentUser || currentUser.role !== "dudika") return;
-    const siswaTempat = Object.values(dbCache.users).filter(u => u && u.role === "siswa" && u.tempat === currentUser.tempat);
-    const attendances = Object.values(dbCache.attendance);
     const keyword = (document.getElementById("dudikaSiswaSearch")?.value || "").toLowerCase();
     const sortBy = document.getElementById("dudikaSiswaSort")?.value || "name_asc";
+    const attendances = Object.values(dbCache.attendance);
+    const siswaInstansi = Object.values(dbCache.users).filter(u => u && u.role === "siswa" && u.tempat === currentUser.tempat);
 
-    const filtered = siswaTempat
-      .filter(s =>
-        (s.name || "").toLowerCase().includes(keyword) ||
-        (s.kelas || "").toLowerCase().includes(keyword) ||
-        (s.guru || "").toLowerCase().includes(keyword)
-      )
-      .map(s => {
-        const g = dbCache.grades[s.id] || {};
-        const hadirCount = attendances.filter(a => a && a.siswaId === s.id && a.tipe === "Masuk").length;
-        const nDudika = g.dudika != null ? Number(g.dudika) : -1;
-        const onlineFlag = isUserOnline("siswa", s.id) ? 1 : 0;
-        return { s, g, hadirCount, nDudika, onlineFlag };
+    const filtered = siswaInstansi
+      .filter(s => {
+        return (s.name || "").toLowerCase().includes(keyword) ||
+          (s.kelas || "").toLowerCase().includes(keyword) ||
+          (s.guru || "").toLowerCase().includes(keyword);
       })
       .sort((a, b) => {
-        if (sortBy === "name_asc") return (a.s.name || "").localeCompare(b.s.name || "");
-        if (sortBy === "name_desc") return (b.s.name || "").localeCompare(a.s.name || "");
-        if (sortBy === "kelas_asc") return (a.s.kelas || "").localeCompare(b.s.kelas || "");
-        if (sortBy === "guru_asc") return (a.s.guru || "").localeCompare(b.s.guru || "");
-        if (sortBy === "online_desc") return (b.onlineFlag - a.onlineFlag);
-        if (sortBy === "nilai_dudika_desc") return b.nDudika - a.nDudika;
+        if (sortBy === "name_asc") return (a.name || "").localeCompare(b.name || "");
+        if (sortBy === "name_desc") return (b.name || "").localeCompare(a.name || "");
+        if (sortBy === "kelas_asc") return (a.kelas || "").localeCompare(b.kelas || "");
+        if (sortBy === "guru_asc") return (a.guru || "").localeCompare(b.guru || "");
+        if (sortBy === "online_desc") return (isUserOnline("siswa", b.id) ? 1 : 0) - (isUserOnline("siswa", a.id) ? 1 : 0);
+        if (sortBy === "nilai_dudika_desc") return ((dbCache.grades[b.id]?.dudika) ?? -1) - ((dbCache.grades[a.id]?.dudika) ?? -1);
         return 0;
       });
 
-    document.getElementById("dudikaFilteredInfo").textContent = `${filtered.length} Siswa`;
+    document.getElementById("dudikaFilteredInfo").textContent = filtered.length;
+    const listTable = document.getElementById("dudikaSiswaListTable");
+    listTable.innerHTML = filtered.length ? filtered.map(s => {
+      const rep = dbCache.reportsMeta[s.id];
+      const g = dbCache.grades[s.id] || {};
+      const hadirCount = attendances.filter(a => a && a.siswaId === s.id && a.tipe === "Masuk").length;
+      const pdfBtn = rep
+        ? `<button onclick="downloadStudentPDF('${s.id}')" class="bg-violet-50 hover:bg-violet-100 text-violet-700 font-bold text-[11px] px-2.5 py-1 rounded-lg">📄 Unduh</button>`
+        : `<span class="text-slate-300">-</span>`;
+      return `<tr class="hover:bg-slate-50/80 transition">
+        <td class="py-3.5 pl-5 pr-3">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-amber-100 text-amber-800 font-extrabold text-[11px] flex items-center justify-center shrink-0">
+              ${getInitials(s.name)}
+            </div>
+            <div>
+              <p class="font-bold text-slate-800">${s.name}</p>
+              <div class="mt-0.5">${getStatusBadgeHTML("siswa", s.id)}</div>
+            </div>
+          </div>
+        </td>
+        <td class="py-3.5 px-3 font-semibold text-slate-600">${s.kelas}</td>
+        <td class="py-3.5 px-3 text-slate-600">${s.guru || "-"}</td>
+        <td class="py-3.5 px-3">${renderAttendanceProgressHTML(hadirCount)}</td>
+        <td class="py-3.5 px-3 text-center">${pdfBtn}</td>
+        <td class="py-3.5 pr-5 px-3 text-center">${renderGradePillHTML(g.dudika ?? "-")}</td>
+      </tr>`;
+    }).join("") : `<tr><td colspan="6" class="p-6 text-center text-slate-400">Tidak ada siswa PKL di instansi ini.</td></tr>`;
+  }
 
-    const listTbody = document.getElementById("dudikaSiswaListTable");
-    listTbody.innerHTML = filtered.length
-      ? filtered.map(({ s, g, hadirCount }) => {
-          const rep = dbCache.reportsMeta[s.id];
-          return `<tr class="hover:bg-slate-50/80 transition">
-            <td class="py-3.5 pl-5 pr-3">
-              <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-full bg-amber-100 text-amber-800 font-extrabold text-xs flex items-center justify-center shrink-0">
-                  ${getInitials(s.name)}
-                </div>
-                <div>
-                  <p class="font-bold text-slate-800">${s.name}</p>
-                  <div class="flex items-center gap-1.5 mt-0.5">
-                    <span class="text-[11px] text-slate-400 font-mono">${s.id}</span>
-                    ${getStatusBadgeHTML("siswa", s.id)}
-                  </div>
-                </div>
-              </div>
-            </td>
-            <td class="py-3.5 px-3 font-semibold text-slate-600">${s.kelas || "-"}</td>
-            <td class="py-3.5 px-3 text-slate-600">${s.guru || "-"}</td>
-            <td class="py-3.5 px-3">${renderAttendanceProgressHTML(hadirCount)}</td>
-            <td class="py-3.5 px-3 text-center">
-              ${rep ? `<button onclick="downloadStudentPDF('${s.id}')" class="bg-violet-50 hover:bg-violet-100 text-violet-700 text-[11px] font-bold px-2.5 py-1 rounded-lg">📄 Unduh</button>` : '<span class="text-slate-300">-</span>'}
-            </td>
-            <td class="py-3.5 pr-5 px-3 text-center">${renderGradePillHTML(g.dudika ?? "-")}</td>
-          </tr>`;
-        }).join("")
-      : `<tr><td colspan="6" class="p-6 text-center text-slate-400">Tidak ada data siswa.</td></tr>`;
+  function renderDudikaAbsensi() {
+    const tbody = document.getElementById("dudikaAbsensiTable");
+    const siswaInstansi = Object.values(dbCache.users).filter(u => u && u.role === "siswa" && u.tempat === currentUser.tempat);
+    const siswaMap = {};
+    siswaInstansi.forEach(s => { siswaMap[s.id] = s; });
+
+    const attList = Object.entries(dbCache.attendance)
+      .filter(([, a]) => a && (siswaMap[a.siswaId] || a.tempat === currentUser.tempat))
+      .reverse();
+
+    tbody.innerHTML = attList.length ? attList.map(([attKey, a]) => {
+      const s = siswaMap[a.siswaId] || {};
+      return `<tr class="hover:bg-slate-50/80">
+        <td class="p-3.5 pl-5 font-bold text-slate-800">${a.nama || s.name || a.siswaId}</td>
+        <td class="p-3.5">${renderAbsenBadgeWithTimeStatus(a)}</td>
+        <td class="p-3.5 text-slate-600">${a.waktu || "-"}</td>
+        <td class="p-3.5">${renderLocationCellHTML(a)}</td>
+        <td class="p-3.5 pr-5 text-center">${renderPhotoCellHTML(attKey, a)}</td>
+      </tr>`;
+    }).join("") : `<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada data absensi di instansi ini.</td></tr>`;
   }
 
   async function parafDudika(jId) {
@@ -4669,42 +4696,23 @@
   async function submitNilaiDudika(e) {
     e.preventDefault();
     const siswaId = document.getElementById("dudikaSelectSiswa").value;
-    const d = Number(document.getElementById("nDisiplin").value);
-    const k = Number(document.getElementById("nKerjasama").value);
-    const t = Number(document.getElementById("nTeknis").value);
-    const avg = Math.round((d + k + t) / 3);
-
+    const d1 = Number(document.getElementById("nDisiplin").value);
+    const d2 = Number(document.getElementById("nKerjasama").value);
+    const d3 = Number(document.getElementById("nTeknis").value);
+    const rata = Math.round((d1 + d2 + d3) / 3);
     const existing = dbCache.grades[siswaId] || {};
-    existing.disiplin = d;
-    existing.kerjasama = k;
-    existing.teknis = t;
-    existing.dudika = avg;
-    await dbPut(`grades/${siswaId}`, existing);
-    showPopupAlert("Nilai DUDIKA Terkirim", `Nilai akhir kompetensi siswa: ${avg}`, "success");
+    await dbPut(`grades/${siswaId}`, { ...existing, disiplin: d1, kerjasama: d2, teknis: d3, dudika: rata });
+    showPopupAlert("Nilai DUDIKA Tersimpan", `Rata-rata nilai (${rata}) berhasil dikirim.`, "success");
     await syncAll(true);
   }
 
-  // =========================================================================
-  // HEARTBEAT ADAPTIF (RINGAN UNTUK SISWA & HEMAT SAAT TAB TIDAK AKTIF)
-  // =========================================================================
+  // Interval Sync Otomatis Hemat Bandwidth (45 detik sekali & hanya saat tab browser aktif)
   setInterval(() => {
-    if (!currentUser || document.hidden) return;
-    // Siswa sinkron lebih santai (setiap 45 detik), Admin/Guru/DUDIKA setiap 25 detik
-    if (currentUser.role === "siswa") {
-      updateMyPresence(true);
-    } else {
+    if (currentUser && !document.hidden) {
       syncAll(false);
     }
-  }, 25000);
+  }, 45000);
 
-  // Sinkronisasi tambahan khusus siswa setiap 60 detik (hanya data miliknya sendiri)
-  setInterval(() => {
-    if (currentUser && currentUser.role === "siswa" && !document.hidden) {
-      syncAll(false);
-    }
-  }, 60000);
-
-  // Pulihkan session login otomatis saat halaman dimuat / di-refresh
   restoreSessionOnLoad();
 </script>
 </body>
