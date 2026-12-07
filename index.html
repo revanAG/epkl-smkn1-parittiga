@@ -505,13 +505,24 @@
                 <h3 class="font-bold text-base text-slate-800">Manajemen Akun Pengguna</h3>
                 <p class="text-xs text-slate-400">Kelola PIN, edit identitas, atau hapus akun pengguna.</p>
               </div>
-              <div class="flex flex-wrap gap-2">
-                <select id="adminFilterRole" onchange="resetAdminPage('users'); renderAdminUsersTable()" class="border border-slate-200 rounded-full px-3.5 py-1.5 text-xs bg-white font-semibold">
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="adminFilterRole" onchange="onAdminUserFilterChange()" class="border border-slate-200 rounded-full px-3.5 py-1.5 text-xs bg-white font-semibold">
                   <option value="all">Semua Peran</option>
                   <option value="siswa">Siswa PKL</option>
                   <option value="guru">Guru Pembimbing</option>
                   <option value="dudika">Pembimbing DUDIKA</option>
                   <option value="admin">Admin Sekolah</option>
+                </select>
+                <select id="adminFilterUserKelas" onchange="resetAdminPage('users'); renderAdminUsersTable()" class="border border-slate-200 rounded-full px-3.5 py-1.5 text-xs bg-white font-semibold">
+                  <option value="all">Semua Kelas</option>
+                </select>
+                <select id="adminFilterUserTempat" onchange="resetAdminPage('users'); renderAdminUsersTable()" class="border border-slate-200 rounded-full px-3.5 py-1.5 text-xs bg-white font-semibold max-w-[180px]">
+                  <option value="all">Semua Tempat PKL</option>
+                </select>
+                <select id="adminFilterUserStatus" onchange="resetAdminPage('users'); renderAdminUsersTable()" class="border border-slate-200 rounded-full px-3.5 py-1.5 text-xs bg-white font-semibold">
+                  <option value="all">Semua Status</option>
+                  <option value="online">Online</option>
+                  <option value="offline">Offline</option>
                 </select>
                 <select id="adminUsersSort" onchange="resetAdminPage('users'); renderAdminUsersTable()" class="border border-slate-200 rounded-full px-3.5 py-1.5 text-xs bg-white font-semibold">
                   <option value="role_name">Peran & Nama (A-Z)</option>
@@ -521,7 +532,10 @@
                   <option value="tempat_asc">Tempat PKL</option>
                   <option value="online_desc">Online Dahulu</option>
                 </select>
-                <input id="adminUserSearch" oninput="debouncedAdminSearch('users')" type="text" placeholder="Cari nama, ID..." class="border border-slate-200 rounded-full px-3.5 py-1.5 text-xs w-48 bg-slate-50" />
+                <input id="adminUserSearch" oninput="debouncedAdminSearch('users')" type="text" placeholder="Cari nama, ID, instansi..." class="border border-slate-200 rounded-full px-3.5 py-1.5 text-xs w-48 bg-slate-50" />
+                <button type="button" onclick="resetAdminUserFilters()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold px-3 py-1.5 rounded-full transition" title="Reset Filter Pengguna">
+                  ↺ Reset
+                </button>
               </div>
             </div>
 
@@ -774,11 +788,25 @@
                 <h3 class="font-bold text-base text-slate-800">Daftar Siswa Bimbingan (<span id="guruFilteredInfo">0</span>)</h3>
                 <p class="text-xs text-slate-400">Pantau kehadiran, laporan PDF, dan kelola nama Pimpinan DUDIKA</p>
               </div>
-              <div class="flex flex-wrap gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <div class="relative">
-                  <input id="guruSiswaSearch" onkeyup="renderGuruSiswaTable()" type="text" placeholder="Search siswa..." class="w-52 pl-4 pr-8 py-2 text-xs bg-slate-100/80 border border-transparent focus:bg-white focus:border-violet-400 rounded-full outline-none" />
+                  <input id="guruSiswaSearch" onkeyup="renderGuruSiswaTable()" type="text" placeholder="Cari siswa / tempat..." class="w-48 pl-4 pr-8 py-2 text-xs bg-slate-100/80 border border-transparent focus:bg-white focus:border-violet-400 rounded-full outline-none" />
                   <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute right-3 top-2.5"></i>
                 </div>
+                <select id="guruFilterSiswaKelas" onchange="renderGuruSiswaTable()" class="px-3.5 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-full text-slate-600 outline-none">
+                  <option value="all">Semua Kelas</option>
+                </select>
+                <select id="guruFilterSiswaTempat" onchange="renderGuruSiswaTable()" class="px-3.5 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-full text-slate-600 outline-none max-w-[180px]">
+                  <option value="all">Semua Tempat PKL</option>
+                </select>
+                <select id="guruFilterSiswaStatus" onchange="renderGuruSiswaTable()" class="px-3.5 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-full text-slate-600 outline-none">
+                  <option value="all">Semua Status</option>
+                  <option value="online">Online</option>
+                  <option value="pdf_ok">Sudah Upload PDF</option>
+                  <option value="pdf_no">Belum Upload PDF</option>
+                  <option value="graded">Sudah Dinilai</option>
+                  <option value="ungraded">Belum Dinilai</option>
+                </select>
                 <select id="guruSiswaSort" onchange="renderGuruSiswaTable()" class="px-3.5 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-full text-slate-600 outline-none">
                   <option value="name_asc">Nama (A - Z)</option>
                   <option value="name_desc">Nama (Z - A)</option>
@@ -787,6 +815,9 @@
                   <option value="online_desc">Online Dahulu</option>
                   <option value="nilai_guru_desc">Nilai Guru Tertinggi</option>
                 </select>
+                <button type="button" onclick="resetGuruSiswaFilters()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold px-3 py-2 rounded-full transition" title="Reset Filter">
+                  ↺ Reset
+                </button>
               </div>
             </div>
             <div class="overflow-x-auto">
@@ -833,10 +864,20 @@
               <h3 class="font-bold text-base text-slate-800">Rekap Absensi Siswa Bimbingan</h3>
               <p class="text-xs text-slate-400">Koordinat GPS, keterangan sakit/izin, dan foto bukti.</p>
             </div>
-            <div class="flex flex-wrap gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <select id="guruFilterAbsenSiswa" onchange="renderGuruAbsensi()" class="border border-slate-200 rounded-full px-3.5 py-2 text-xs bg-white font-semibold">
                 <option value="all">Semua Siswa Bimbingan</option>
               </select>
+              <select id="guruFilterAbsenTipe" onchange="renderGuruAbsensi()" class="border border-slate-200 rounded-full px-3.5 py-2 text-xs bg-white font-semibold">
+                <option value="all">Semua Jenis Absen</option>
+                <option value="Masuk">Absen Masuk</option>
+                <option value="Pulang">Absen Pulang</option>
+                <option value="Sakit">Sakit</option>
+                <option value="Izin">Izin</option>
+                <option value="Dispensasi">Dispensasi</option>
+              </select>
+              <input id="guruFilterAbsenTanggal" type="date" onchange="renderGuruAbsensi()" class="border border-slate-200 rounded-full px-3.5 py-1.5 text-xs bg-white font-semibold" title="Filter Tanggal Absensi" />
+              <button type="button" onclick="resetGuruAbsenFilters()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold px-3 py-2 rounded-full transition">↺ Reset</button>
               <button onclick="exportRekapAbsensiXLSX()" class="bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold px-4 py-2 rounded-full">⬇ Export .XLSX</button>
             </div>
           </div>
@@ -858,12 +899,32 @@
         </div>
 
         <div id="guruTabJurnal" class="hidden bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden">
-          <div class="p-5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2">
-            <div>
-              <h3 class="font-bold text-base text-slate-800">Verifikasi Jurnal Harian Siswa</h3>
-              <p class="text-xs text-slate-400">Setujui atau minta revisi logbook kegiatan siswa.</p>
+          <div class="p-5 border-b border-slate-100 space-y-3">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <div>
+                <h3 class="font-bold text-base text-slate-800">Verifikasi Jurnal Harian Siswa</h3>
+                <p class="text-xs text-slate-400">Filter per siswa, status DUDIKA/Guru, atau kata kunci kegiatan.</p>
+              </div>
+              <button onclick="exportRekapJurnalXLSX()" class="bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold px-4 py-2 rounded-full">⬇ Export .XLSX</button>
             </div>
-            <button onclick="exportRekapJurnalXLSX()" class="bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold px-4 py-2 rounded-full">⬇ Export .XLSX</button>
+            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+              <select id="guruFilterJurnalSiswa" onchange="renderGuruJurnalTable()" class="border border-slate-200 rounded-full px-3.5 py-2 text-xs bg-white font-semibold">
+                <option value="all">Semua Siswa Bimbingan</option>
+              </select>
+              <select id="guruFilterJurnalStatus" onchange="renderGuruJurnalTable()" class="border border-slate-200 rounded-full px-3.5 py-2 text-xs bg-white font-semibold">
+                <option value="all">Semua Status Guru</option>
+                <option value="Menunggu">Menunggu Validasi Guru</option>
+                <option value="Disetujui">Sudah Disetujui Guru</option>
+                <option value="Revisi">Perlu Revisi</option>
+              </select>
+              <select id="guruFilterJurnalDudika" onchange="renderGuruJurnalTable()" class="border border-slate-200 rounded-full px-3.5 py-2 text-xs bg-white font-semibold">
+                <option value="all">Semua Status DUDIKA</option>
+                <option value="Disetujui">Sudah Diparaf DUDIKA</option>
+                <option value="Menunggu">Belum Diparaf DUDIKA</option>
+              </select>
+              <input id="guruFilterJurnalSearch" oninput="renderGuruJurnalTable()" type="text" placeholder="Cari kegiatan / tempat..." class="border border-slate-200 rounded-full px-3.5 py-2 text-xs w-48 bg-slate-50" />
+              <button type="button" onclick="resetGuruJurnalFilters()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold px-3 py-2 rounded-full transition">↺ Reset</button>
+            </div>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-xs text-left border-collapse">
@@ -1028,18 +1089,47 @@
         </div>
 
         <div id="dudikaTabJurnal" class="hidden bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden">
-          <div class="p-5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2">
-            <div>
-              <h3 class="font-bold text-base text-slate-800">Rekap & Paraf Logbook Harian</h3>
-              <p class="text-xs text-slate-400">Berikan paraf persetujuan kegiatan harian siswa.</p>
+          <div class="p-5 border-b border-slate-100 space-y-3.5">
+            <div class="flex flex-wrap justify-between items-center gap-3">
+              <div>
+                <h3 class="font-bold text-base text-slate-800">Rekap & Paraf Logbook Harian</h3>
+                <p class="text-xs text-slate-400">Filter per siswa/status, centang jurnal yang diinginkan, atau paraf semua sekaligus.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="btnDudikaParafTerpilih" onclick="parafJurnalTerpilihDudika()" class="hidden bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold px-4 py-2 rounded-full shadow-xs transition">
+                  ✓ Paraf Terpilih (<span id="countDudikaTerpilih">0</span>)
+                </button>
+                <button type="button" id="btnDudikaParafSemuaMenunggu" onclick="parafSemuaMenungguDudika()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-full shadow-xs transition">
+                  ✓ Paraf Semua Menunggu (<span id="countDudikaMenunggu">0</span>)
+                </button>
+                <button onclick="exportRekapJurnalXLSX()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-full">⬇ Export .XLSX</button>
+              </div>
             </div>
-            <button onclick="exportRekapJurnalXLSX()" class="bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold px-4 py-2 rounded-full">⬇ Export .XLSX</button>
+
+            <!-- Filter Siswa & Status DUDIKA -->
+            <div class="flex flex-wrap items-center gap-2 pt-2.5 border-t border-slate-100">
+              <select id="dudikaFilterJurnalSiswa" onchange="onDudikaJurnalFilterChange()" class="border border-slate-200 rounded-full px-3.5 py-2 text-xs bg-white font-semibold">
+                <option value="all">Semua Siswa PKL</option>
+              </select>
+              <select id="dudikaFilterJurnalStatus" onchange="onDudikaJurnalFilterChange()" class="border border-slate-200 rounded-full px-3.5 py-2 text-xs bg-white font-semibold">
+                <option value="all">Semua Status Paraf</option>
+                <option value="Menunggu">Menunggu Paraf</option>
+                <option value="Disetujui">Sudah Diparaf</option>
+              </select>
+              <input id="dudikaFilterJurnalSearch" oninput="onDudikaJurnalFilterChange()" type="text" placeholder="Cari kegiatan / alat..." class="border border-slate-200 rounded-full px-3.5 py-2 text-xs w-48 bg-slate-50" />
+              <button type="button" onclick="resetDudikaJurnalFilters()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold px-3 py-2 rounded-full transition">
+                ↺ Reset
+              </button>
+            </div>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-xs text-left border-collapse">
               <thead>
                 <tr class="bg-slate-50 text-slate-400 uppercase text-[11px] font-bold border-b border-slate-100">
-                  <th class="p-3.5 pl-5">Nama Siswa</th>
+                  <th class="p-3.5 pl-4 w-10 text-center">
+                    <input type="checkbox" id="dudikaSelectAllJurnal" onchange="toggleSelectAllDudikaJurnal(this.checked)" title="Pilih Semua Jurnal Berstatus Menunggu" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer" />
+                  </th>
+                  <th class="p-3.5">Nama Siswa</th>
                   <th class="p-3.5">Kelas</th>
                   <th class="p-3.5">Tanggal</th>
                   <th class="p-3.5">Pekerjaan & Alat</th>
@@ -3640,8 +3730,58 @@
   }
 
   // TABEL MANAJEMEN AKUN ADMIN (DENGAN PAGINASI 25/HALAMAN)
+  function populateAdminUserFilterOptions() {
+    const kelasSel = document.getElementById("adminFilterUserKelas");
+    const tempatSel = document.getElementById("adminFilterUserTempat");
+    const allUsers = Object.values(dbCache.users).filter(u => u && typeof u === "object");
+
+    if (kelasSel) {
+      const prevKelas = kelasSel.value || "all";
+      const kelasSet = new Set(allUsers.filter(u => u.role === "siswa" && u.kelas).map(u => u.kelas));
+      const kelasList = [...kelasSet].sort((a, b) => a.localeCompare(b));
+      kelasSel.innerHTML = `<option value="all">Semua Kelas</option>` +
+        kelasList.map(k => `<option value="${k}">${k}</option>`).join("");
+      kelasSel.value = kelasList.includes(prevKelas) ? prevKelas : "all";
+    }
+
+    if (tempatSel) {
+      const prevTempat = tempatSel.value || "all";
+      const tempatSet = new Set(allUsers.filter(u => u.tempat).map(u => u.tempat));
+      const tempatList = [...tempatSet].sort((a, b) => a.localeCompare(b));
+      tempatSel.innerHTML = `<option value="all">Semua Tempat PKL</option>` +
+        tempatList.map(t => `<option value="${t}">${t}</option>`).join("");
+      tempatSel.value = tempatList.includes(prevTempat) ? prevTempat : "all";
+    }
+  }
+
+  function onAdminUserFilterChange() {
+    resetAdminPage("users");
+    renderAdminUsersTable();
+  }
+
+  function resetAdminUserFilters() {
+    const r = document.getElementById("adminFilterRole");
+    const k = document.getElementById("adminFilterUserKelas");
+    const t = document.getElementById("adminFilterUserTempat");
+    const s = document.getElementById("adminFilterUserStatus");
+    const sort = document.getElementById("adminUsersSort");
+    const q = document.getElementById("adminUserSearch");
+    if (r) r.value = "all";
+    if (k) k.value = "all";
+    if (t) t.value = "all";
+    if (s) s.value = "all";
+    if (sort) sort.value = "role_name";
+    if (q) q.value = "";
+    resetAdminPage("users");
+    renderAdminUsersTable();
+  }
+
   function renderAdminUsersTable() {
+    populateAdminUserFilterOptions();
     const roleFilter = document.getElementById("adminFilterRole").value;
+    const kelasFilter = document.getElementById("adminFilterUserKelas")?.value || "all";
+    const tempatFilter = document.getElementById("adminFilterUserTempat")?.value || "all";
+    const statusFilter = document.getElementById("adminFilterUserStatus")?.value || "all";
     const sortBy = document.getElementById("adminUsersSort")?.value || "role_name";
     const keyword = (document.getElementById("adminUserSearch").value || "").toLowerCase();
     const tbody = document.getElementById("adminUsersTable");
@@ -3650,9 +3790,15 @@
       .filter(([key, u]) => {
         if (!u || typeof u !== "object") return false;
         if (roleFilter !== "all" && u.role !== roleFilter) return false;
+        if (kelasFilter !== "all" && u.kelas !== kelasFilter) return false;
+        if (tempatFilter !== "all" && u.tempat !== tempatFilter) return false;
+        if (statusFilter === "online" && !isUserOnline(u.role, u.id)) return false;
+        if (statusFilter === "offline" && isUserOnline(u.role, u.id)) return false;
         return (u.name || "").toLowerCase().includes(keyword) ||
           (u.id || "").toLowerCase().includes(keyword) ||
-          (u.tempat || "").toLowerCase().includes(keyword);
+          (u.tempat || "").toLowerCase().includes(keyword) ||
+          (u.kelas || "").toLowerCase().includes(keyword) ||
+          (u.pimpinan || "").toLowerCase().includes(keyword);
       })
       .sort((a, b) => {
         const uA = a[1], uB = b[1];
@@ -4396,19 +4542,108 @@
     sel.innerHTML = siswaBimbingan.map(s => `<option value="${s.id}">${s.name} (${s.kelas}) - ${s.tempat}</option>`).join("");
     if (prevSel && siswaBimbingan.some(s => s.id === prevSel)) sel.value = prevSel;
 
+    const sortedSiswaBimbingan = [...siswaBimbingan].sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+
     const absenSel = document.getElementById("guruFilterAbsenSiswa");
     if (absenSel) {
       const prevAbsen = absenSel.value || "all";
       absenSel.innerHTML = `<option value="all">Semua Siswa Bimbingan (${totalSiswa})</option>` +
-        siswaBimbingan.map(s => `<option value="${s.id}">${s.name} (${s.kelas})</option>`).join("");
-      absenSel.value = prevAbsen;
+        sortedSiswaBimbingan.map(s => `<option value="${s.id}">${s.name} (${s.kelas})</option>`).join("");
+      absenSel.value = (prevAbsen === "all" || siswaBimbingan.some(s => s.id === prevAbsen)) ? prevAbsen : "all";
+    }
+
+    const jurnalSel = document.getElementById("guruFilterJurnalSiswa");
+    if (jurnalSel) {
+      const prevJurnalSiswa = jurnalSel.value || "all";
+      jurnalSel.innerHTML = `<option value="all">Semua Siswa Bimbingan (${totalSiswa})</option>` +
+        sortedSiswaBimbingan.map(s => `<option value="${s.id}">${s.name} (${s.kelas})</option>`).join("");
+      jurnalSel.value = (prevJurnalSiswa === "all" || siswaBimbingan.some(s => s.id === prevJurnalSiswa)) ? prevJurnalSiswa : "all";
+    }
+
+    const kelasSel = document.getElementById("guruFilterSiswaKelas");
+    if (kelasSel) {
+      const prevKelas = kelasSel.value || "all";
+      const kelasList = [...new Set(siswaBimbingan.map(s => s.kelas).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      kelasSel.innerHTML = `<option value="all">Semua Kelas</option>` +
+        kelasList.map(k => `<option value="${k}">${k}</option>`).join("");
+      kelasSel.value = kelasList.includes(prevKelas) ? prevKelas : "all";
+    }
+
+    const tempatSel = document.getElementById("guruFilterSiswaTempat");
+    if (tempatSel) {
+      const prevTempat = tempatSel.value || "all";
+      const tempatList = [...new Set(siswaBimbingan.map(s => s.tempat).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      tempatSel.innerHTML = `<option value="all">Semua Tempat PKL</option>` +
+        tempatList.map(t => `<option value="${t}">${t}</option>`).join("");
+      tempatSel.value = tempatList.includes(prevTempat) ? prevTempat : "all";
     }
 
     renderGuruSiswaTable();
     renderGuruAbsensi();
+    renderGuruJurnalTable();
+  }
 
+  function resetGuruSiswaFilters() {
+    const q = document.getElementById("guruSiswaSearch");
+    const k = document.getElementById("guruFilterSiswaKelas");
+    const t = document.getElementById("guruFilterSiswaTempat");
+    const st = document.getElementById("guruFilterSiswaStatus");
+    const sort = document.getElementById("guruSiswaSort");
+    if (q) q.value = "";
+    if (k) k.value = "all";
+    if (t) t.value = "all";
+    if (st) st.value = "all";
+    if (sort) sort.value = "name_asc";
+    renderGuruSiswaTable();
+  }
+
+  function resetGuruAbsenFilters() {
+    const s = document.getElementById("guruFilterAbsenSiswa");
+    const t = document.getElementById("guruFilterAbsenTipe");
+    const d = document.getElementById("guruFilterAbsenTanggal");
+    if (s) s.value = "all";
+    if (t) t.value = "all";
+    if (d) d.value = "";
+    renderGuruAbsensi();
+  }
+
+  function resetGuruJurnalFilters() {
+    const s = document.getElementById("guruFilterJurnalSiswa");
+    const st = document.getElementById("guruFilterJurnalStatus");
+    const du = document.getElementById("guruFilterJurnalDudika");
+    const q = document.getElementById("guruFilterJurnalSearch");
+    if (s) s.value = "all";
+    if (st) st.value = "all";
+    if (du) du.value = "all";
+    if (q) q.value = "";
+    renderGuruJurnalTable();
+  }
+
+  function renderGuruJurnalTable() {
+    const siswaBimbingan = Object.values(dbCache.users).filter(u => u && u.role === "siswa" && u.guru === currentUser.name);
     const siswaIds = new Set(siswaBimbingan.map(s => s.id));
-    const jurnals = Object.values(dbCache.journals).filter(j => j && (siswaIds.has(j.siswaId) || j.guru === currentUser.name)).reverse();
+    const filterSiswa = document.getElementById("guruFilterJurnalSiswa")?.value || "all";
+    const filterStatus = document.getElementById("guruFilterJurnalStatus")?.value || "all";
+    const filterDudika = document.getElementById("guruFilterJurnalDudika")?.value || "all";
+    const keyword = (document.getElementById("guruFilterJurnalSearch")?.value || "").toLowerCase();
+
+    const jurnals = Object.values(dbCache.journals)
+      .filter(j => {
+        if (!j || !(siswaIds.has(j.siswaId) || j.guru === currentUser.name)) return false;
+        if (filterSiswa !== "all" && j.siswaId !== filterSiswa) return false;
+        const stGuru = j.statusGuru || "Menunggu";
+        if (filterStatus !== "all" && stGuru !== filterStatus) return false;
+        const stDudika = j.statusDudika || "Menunggu";
+        if (filterDudika === "Disetujui" && stDudika !== "Disetujui") return false;
+        if (filterDudika === "Menunggu" && stDudika === "Disetujui") return false;
+        if (keyword) {
+          const hay = `${j.siswaName || ""} ${j.tempat || ""} ${j.kegiatan || ""} ${j.alat || ""} ${j.tanggal || ""}`.toLowerCase();
+          if (!hay.includes(keyword)) return false;
+        }
+        return true;
+      })
+      .reverse();
+
     const tbody = document.getElementById("guruJurnalTable");
     tbody.innerHTML = jurnals.length ? jurnals.map(j => {
       const badgeDudika = j.statusDudika === "Disetujui" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700";
@@ -4425,17 +4660,27 @@
           <button onclick="verifikasiGuru('${j.id}', 'Revisi')" class="bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg">Revisi</button>
         </td>
       </tr>`;
-    }).join("") : `<tr><td colspan="7" class="p-6 text-center text-slate-400">Belum ada jurnal siswa bimbingan.</td></tr>`;
+    }).join("") : `<tr><td colspan="7" class="p-6 text-center text-slate-400">Tidak ada jurnal siswa sesuai filter yang dipilih.</td></tr>`;
   }
 
   function renderGuruSiswaTable() {
     const keyword = (document.getElementById("guruSiswaSearch")?.value || "").toLowerCase();
+    const filterKelas = document.getElementById("guruFilterSiswaKelas")?.value || "all";
+    const filterTempat = document.getElementById("guruFilterSiswaTempat")?.value || "all";
+    const filterStatus = document.getElementById("guruFilterSiswaStatus")?.value || "all";
     const sortBy = document.getElementById("guruSiswaSort")?.value || "name_asc";
     const attendances = Object.values(dbCache.attendance);
     const siswaBimbingan = Object.values(dbCache.users).filter(u => u && u.role === "siswa" && u.guru === currentUser.name);
 
     const filtered = siswaBimbingan
       .filter(s => {
+        if (filterKelas !== "all" && s.kelas !== filterKelas) return false;
+        if (filterTempat !== "all" && s.tempat !== filterTempat) return false;
+        if (filterStatus === "online" && !isUserOnline("siswa", s.id)) return false;
+        if (filterStatus === "pdf_ok" && !dbCache.reportsMeta[s.id]) return false;
+        if (filterStatus === "pdf_no" && !!dbCache.reportsMeta[s.id]) return false;
+        if (filterStatus === "graded" && !(dbCache.grades[s.id] && dbCache.grades[s.id].guru != null)) return false;
+        if (filterStatus === "ungraded" && (dbCache.grades[s.id] && dbCache.grades[s.id].guru != null)) return false;
         return (s.name || "").toLowerCase().includes(keyword) ||
           (s.kelas || "").toLowerCase().includes(keyword) ||
           (s.tempat || "").toLowerCase().includes(keyword);
@@ -4494,14 +4739,21 @@
   function renderGuruAbsensi() {
     const tbody = document.getElementById("guruAbsensiTable");
     const filterSiswa = document.getElementById("guruFilterAbsenSiswa")?.value || "all";
+    const filterTipe = document.getElementById("guruFilterAbsenTipe")?.value || "all";
+    const filterTanggal = document.getElementById("guruFilterAbsenTanggal")?.value || "";
     const siswaBimbingan = Object.values(dbCache.users).filter(u => u && u.role === "siswa" && u.guru === currentUser.name);
     const siswaMap = {};
     siswaBimbingan.forEach(s => { siswaMap[s.id] = s; });
 
     const attList = Object.entries(dbCache.attendance)
-      .filter(([, a]) => {
+      .filter(([attKey, a]) => {
         if (!a || !siswaMap[a.siswaId]) return false;
         if (filterSiswa !== "all" && a.siswaId !== filterSiswa) return false;
+        if (filterTipe !== "all" && a.tipe !== filterTipe) return false;
+        if (filterTanggal) {
+          const tglRecord = a.tanggal || (attKey.split("_")[1] || "");
+          if (tglRecord !== filterTanggal && !(a.waktu || "").includes(filterTanggal)) return false;
+        }
         return true;
       })
       .reverse();
@@ -4589,16 +4841,92 @@
     sel.innerHTML = siswaInstansi.map(s => `<option value="${s.id}">${s.name} (${s.kelas})</option>`).join("");
     if (prevSel && siswaInstansi.some(s => s.id === prevSel)) sel.value = prevSel;
 
+    const jurnalSiswaSel = document.getElementById("dudikaFilterJurnalSiswa");
+    if (jurnalSiswaSel) {
+      const prevJurnalSiswa = jurnalSiswaSel.value || "all";
+      const sortedSiswaInstansi = [...siswaInstansi].sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+      jurnalSiswaSel.innerHTML = `<option value="all">Semua Siswa PKL (${totalSiswa})</option>` +
+        sortedSiswaInstansi.map(s => `<option value="${s.id}">${s.name} (${s.kelas})</option>`).join("");
+      jurnalSiswaSel.value = (prevJurnalSiswa === "all" || siswaInstansi.some(s => s.id === prevJurnalSiswa)) ? prevJurnalSiswa : "all";
+    }
+
     renderDudikaSiswaTable();
     renderDudikaAbsensi();
+    renderDudikaJurnalTable();
+  }
 
+  let selectedDudikaJurnalIds = new Set();
+
+  function getFilteredDudikaJurnals() {
+    const siswaInstansi = Object.values(dbCache.users).filter(u => u && u.role === "siswa" && u.tempat === currentUser.tempat);
     const siswaIds = new Set(siswaInstansi.map(s => s.id));
-    const jurnals = Object.values(dbCache.journals).filter(j => j && (j.tempat === currentUser.tempat || siswaIds.has(j.siswaId))).reverse();
+    const filterSiswa = document.getElementById("dudikaFilterJurnalSiswa")?.value || "all";
+    const filterStatus = document.getElementById("dudikaFilterJurnalStatus")?.value || "all";
+    const keyword = (document.getElementById("dudikaFilterJurnalSearch")?.value || "").toLowerCase();
+
+    return Object.values(dbCache.journals)
+      .filter(j => {
+        if (!j || !(j.tempat === currentUser.tempat || siswaIds.has(j.siswaId))) return false;
+        if (filterSiswa !== "all" && j.siswaId !== filterSiswa) return false;
+        const isOk = j.statusDudika === "Disetujui";
+        if (filterStatus === "Menunggu" && isOk) return false;
+        if (filterStatus === "Disetujui" && !isOk) return false;
+        if (keyword) {
+          const hay = `${j.siswaName || ""} ${j.kelas || ""} ${j.kegiatan || ""} ${j.alat || ""} ${j.tanggal || ""}`.toLowerCase();
+          if (!hay.includes(keyword)) return false;
+        }
+        return true;
+      })
+      .reverse();
+  }
+
+  function updateDudikaBulkParafUI(filteredJurnals) {
+    const menungguList = filteredJurnals.filter(j => j.statusDudika !== "Disetujui");
+    const validMenungguIds = new Set(menungguList.map(j => j.id));
+
+    // Bersihkan ID yang sudah tidak menunggu atau tidak ada di filter saat ini
+    for (const id of [...selectedDudikaJurnalIds]) {
+      if (!validMenungguIds.has(id)) selectedDudikaJurnalIds.delete(id);
+    }
+
+    const btnTerpilih = document.getElementById("btnDudikaParafTerpilih");
+    const countTerpilih = document.getElementById("countDudikaTerpilih");
+    if (btnTerpilih && countTerpilih) {
+      countTerpilih.textContent = selectedDudikaJurnalIds.size;
+      if (selectedDudikaJurnalIds.size > 0) btnTerpilih.classList.remove("hidden");
+      else btnTerpilih.classList.add("hidden");
+    }
+
+    const btnSemua = document.getElementById("btnDudikaParafSemuaMenunggu");
+    const countMenunggu = document.getElementById("countDudikaMenunggu");
+    if (btnSemua && countMenunggu) {
+      countMenunggu.textContent = menungguList.length;
+      if (menungguList.length > 0) btnSemua.classList.remove("hidden");
+      else btnSemua.classList.add("hidden");
+    }
+
+    const selectAllCb = document.getElementById("dudikaSelectAllJurnal");
+    if (selectAllCb) {
+      selectAllCb.disabled = menungguList.length === 0;
+      selectAllCb.checked = menungguList.length > 0 && selectedDudikaJurnalIds.size === menungguList.length;
+    }
+  }
+
+  function renderDudikaJurnalTable() {
+    const jurnals = getFilteredDudikaJurnals();
+    updateDudikaBulkParafUI(jurnals);
+
     const tbody = document.getElementById("dudikaJurnalTable");
     tbody.innerHTML = jurnals.length ? jurnals.map(j => {
       const isOk = j.statusDudika === "Disetujui";
-      return `<tr class="hover:bg-slate-50/80">
-        <td class="p-3.5 pl-5 font-bold text-slate-800">${j.siswaName}</td>
+      const isChecked = selectedDudikaJurnalIds.has(j.id);
+      return `<tr class="hover:bg-slate-50/80 transition ${isChecked ? "bg-violet-50/40" : ""}">
+        <td class="p-3.5 pl-4 text-center">
+          ${isOk
+            ? `<i class="fa-solid fa-circle-check text-emerald-500 text-xs" title="Sudah diparaf"></i>`
+            : `<input type="checkbox" class="dudika-jurnal-checkbox rounded border-slate-300 text-violet-600 focus:ring-violet-500 cursor-pointer" data-jid="${j.id}" ${isChecked ? "checked" : ""} onchange="toggleDudikaJurnalCheckbox('${j.id}', this.checked)" />`}
+        </td>
+        <td class="p-3.5 font-bold text-slate-800">${j.siswaName}</td>
         <td class="p-3.5 text-slate-600">${j.kelas || "-"}</td>
         <td class="p-3.5 font-mono text-slate-500 whitespace-nowrap">${j.tanggal}</td>
         <td class="p-3.5 font-medium text-slate-700">${j.kegiatan} ${j.alat ? `(${j.alat})` : ""}</td>
@@ -4608,7 +4936,82 @@
             : `<button onclick="parafDudika('${j.id}')" class="bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold px-3 py-1 rounded-lg">Paraf Setuju</button>`}
         </td>
       </tr>`;
-    }).join("") : `<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada jurnal siswa di instansi ini.</td></tr>`;
+    }).join("") : `<tr><td colspan="7" class="p-6 text-center text-slate-400">Tidak ada jurnal siswa sesuai filter yang dipilih.</td></tr>`;
+  }
+
+  function onDudikaJurnalFilterChange() {
+    selectedDudikaJurnalIds.clear();
+    renderDudikaJurnalTable();
+  }
+
+  function resetDudikaJurnalFilters() {
+    const s = document.getElementById("dudikaFilterJurnalSiswa");
+    const st = document.getElementById("dudikaFilterJurnalStatus");
+    const q = document.getElementById("dudikaFilterJurnalSearch");
+    if (s) s.value = "all";
+    if (st) st.value = "all";
+    if (q) q.value = "";
+    selectedDudikaJurnalIds.clear();
+    renderDudikaJurnalTable();
+  }
+
+  function toggleDudikaJurnalCheckbox(jId, checked) {
+    if (checked) selectedDudikaJurnalIds.add(jId);
+    else selectedDudikaJurnalIds.delete(jId);
+    renderDudikaJurnalTable();
+  }
+
+  function toggleSelectAllDudikaJurnal(checked) {
+    const jurnals = getFilteredDudikaJurnals();
+    selectedDudikaJurnalIds.clear();
+    if (checked) {
+      jurnals.forEach(j => {
+        if (j.statusDudika !== "Disetujui") selectedDudikaJurnalIds.add(j.id);
+      });
+    }
+    renderDudikaJurnalTable();
+  }
+
+  async function batchParafDudika(targetIds, labelKonfirmasi) {
+    if (!targetIds.length) return;
+    const ok = await showPopupConfirm({
+      title: "Konfirmasi Paraf Massal DUDIKA",
+      desc: labelKonfirmasi,
+      okLabel: `Paraf ${targetIds.length} Jurnal`,
+      variant: "primary"
+    });
+    if (!ok) return;
+
+    let count = 0;
+    for (const jId of targetIds) {
+      const j = dbCache.journals[jId];
+      if (j && j.statusDudika !== "Disetujui") {
+        j.statusDudika = "Disetujui";
+        await dbPut(`journals/${jId}`, j);
+        count++;
+      }
+    }
+    selectedDudikaJurnalIds.clear();
+    await syncAll(true);
+    showPopupAlert("Paraf Massal Berhasil", `${count} logbook kegiatan siswa telah resmi diparaf.`, "success");
+  }
+
+  async function parafJurnalTerpilihDudika() {
+    const ids = [...selectedDudikaJurnalIds];
+    if (!ids.length) return;
+    await batchParafDudika(ids, `Berikan paraf persetujuan untuk ${ids.length} logbook harian yang telah dicentang?`);
+  }
+
+  async function parafSemuaMenungguDudika() {
+    const menungguIds = getFilteredDudikaJurnals()
+      .filter(j => j.statusDudika !== "Disetujui")
+      .map(j => j.id);
+    if (!menungguIds.length) return;
+    const filterSiswaEl = document.getElementById("dudikaFilterJurnalSiswa");
+    const targetDesc = (filterSiswaEl && filterSiswaEl.value !== "all")
+      ? `Berikan paraf persetujuan untuk semua (${menungguIds.length}) logbook menunggu milik ${filterSiswaEl.options[filterSiswaEl.selectedIndex].text}?`
+      : `Berikan paraf persetujuan untuk seluruh ${menungguIds.length} logbook yang masih berstatus Menunggu?`;
+    await batchParafDudika(menungguIds, targetDesc);
   }
 
   function renderDudikaSiswaTable() {
